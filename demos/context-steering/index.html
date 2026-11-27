@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamic Context Steering · Demo Gallery</title>
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./steering.css">
+  <script type="module" src="./steering.js"></script>
+</head>
+<body data-demo="steering">
+  <a class="skip button" href="#main" data-i="skip">Skip to content</a>
+  <header id="site-header" class="bar"></header>
+  <main id="main" class="wrap" tabindex="-1">
+    <header class="page-heading demo-heading">
+      <a class="topic-back" id="demo-topic" href="../../#human-guided-conversation-management">Human-guided Conversation Management</a>
+      <h1 id="demo-title">Dynamic Context Steering</h1>
+      <p id="demo-intro" class="muted">Reorder research priorities and preserve the original conversation.</p>
+    </header>
+    <noscript><p>Enable JavaScript to use this demo. / 请启用 JavaScript 以使用此演示。</p></noscript>
+    <section class="panel steering-history" aria-labelledby="history-title">
+      <h2 id="history-title" data-i="history">Original conversation history</h2>
+      <p class="muted" data-i="historyNote">The original order is fixed. AB, AC, BC and CD are concept labels.</p>
+      <div class="chain" aria-label="A, AB, AC, BC, CD">
+        <span class="node">A</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="node">AB</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="node">AC</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="node">BC</span><span class="arrow" aria-hidden="true">→</span><span class="node">CD</span>
+      </div>
+    </section>
+    <div class="steering-grid">
+      <section class="panel" aria-labelledby="select-title">
+        <h2 id="select-title" data-i="select">Select research priorities</h2>
+        <p class="muted" data-i="selectNote">Toggle a topic. Removing it keeps it in explorations.</p>
+        <div class="choices actions" id="choices"></div>
+        <h3 data-i="order">Adjust priority order</h3>
+        <div id="order"></div>
+        <div class="actions"><button type="button" id="reset" data-i="reset">Reset priorities</button></div>
+      </section>
+      <section class="panel" aria-labelledby="path-title">
+        <h2 id="path-title" data-i="path">Current research path</h2>
+        <p class="muted" data-i="pathNote">This sequence represents your research priorities.</p>
+        <div class="chain active-chain" id="path"></div>
+        <div class="secondary">
+          <h3 data-i="explorations">Preserved explorations</h3>
+          <div class="chain" id="explorations"></div>
+        </div>
+      </section>
+    </div>
+    <p id="status" class="sr-only" role="status"></p>
+  </main>
+</body>
+</html>

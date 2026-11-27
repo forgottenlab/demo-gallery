@@ -1,0 +1,24 @@
+.steering-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 1rem 2.5rem; }
+.steering-history .muted, .steering-grid .muted { margin-top: .35rem; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.steering-history .chain { justify-content: center; margin-top: 1.1rem; }
+.active-chain { margin-block: 1.1rem; }
+.node { display: inline-grid; place-items: center; min-width: 3.15rem; padding: .3rem .65rem; border: 1px solid var(--line-strong); border-radius: .5rem; background: var(--raised); text-align: center; font-weight: 700; font-size: 1.16rem; }
+.node small { font-size: .78rem; font-weight: 450; color: var(--muted); }
+.node.selected { border-color: #75ad92; background: var(--mint-bg); color: var(--mint); }
+.arrow { font-size: 1.15rem; color: var(--muted); }
+.active-chain .arrow { color: var(--mint); }
+.choices { margin-block: .9rem 1.15rem; }
+.choices button { min-width: 3rem; }
+.listrow { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding: .45rem 0; }
+.listrow strong { margin-inline-end: auto; }
+.steering-grid h3 { margin-bottom: .42rem; }
+#reset { margin-top: .5rem; }
+.secondary { padding-top: .85rem; margin-top: .8rem; border-top: 1px solid var(--line); }
+.empty { color: var(--muted); font-size: .9rem; padding-block: .5rem; }
+@media (max-width: 720px) { .steering-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 430px) {
+  .chain { gap: .32rem; }
+  .node { min-width: 2.2rem; padding-inline: .3rem; font-size: 1rem; }
+  .arrow { font-size: .9rem; }
+}
