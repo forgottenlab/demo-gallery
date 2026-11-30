@@ -1,3 +1,22 @@
+.topic-map-area { margin-bottom: 1.35rem; }
+.topic-map { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.topic-map summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.4rem; border-radius: var(--radius); cursor: pointer; }
+.topic-map summary::-webkit-details-marker { display: none; }
+.topic-map summary h2 { font-size: 1.15rem; }
+.topic-map summary::after { content: ""; display: block; width: .5rem; height: .5rem; margin-inline-end: .18rem; border: solid var(--mint); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.topic-map[open] summary::after { transform: rotate(225deg); }
+.topic-map-content { display: grid; gap: .65rem; padding: 0 1.4rem .86rem; }
+.topic-map-graph { position: relative; }
+.topic-map-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.topic-map-graph line { stroke: var(--line-strong); stroke-width: 2; }
+.topic-map-graph .is-active { stroke: var(--mint); }
+.topic-map-graph .is-muted { stroke: var(--line); }
+.topic-map-nodes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(1.5rem, 4vw, 3rem); }
+.topic-map-nodes button { display: grid; gap: .08rem; padding: .48rem .75rem; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; font-weight: 650; }
+.topic-map-nodes button.is-related { border-color: #75ad92; color: var(--mint); }
+.topic-map-nodes small { color: var(--muted); font-size: .78rem; font-weight: 400; }
+.topic-map-description { font-size: .88rem; }
+#show-all-topics { display: flex; margin: .5rem 0 0 auto; color: var(--mint); }
 #topics { display: grid; gap: 2rem; padding-bottom: 3rem; }
 .topic { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .topic-main, .topic-references { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -5,12 +24,15 @@
 .topic-heading h2 { font-size: clamp(1.25rem, 2.6vw, 1.62rem); }
 .demo-list, .topic-references ul { list-style: none; margin: 0; padding: 0; }
 .demo-list li, .topic-references li { border-top: 1px solid var(--line); }
+.demo-group { border-top: 1px solid var(--line); }
+.demo-group h3 { padding: .68rem 1.4rem .25rem; color: var(--mint); font-size: .85rem; font-weight: 650; }
+.demo-group .demo-list li:first-child { border: 0; }
 .demo-link, .topic-references a { display: grid; align-items: center; gap: .85rem; color: var(--text); text-decoration: none; }
-.demo-link { grid-template-columns: 2.25rem minmax(0, 1fr) auto; min-height: 4.65rem; padding: .65rem 1.4rem; }
+.demo-link { grid-template-columns: 2.25rem minmax(0, 1fr) auto; min-height: 4.4rem; padding: .65rem 1.4rem; }
 .demo-link strong, .topic-references strong { font-weight: 650; }
 .demo-link:hover, .topic-references a:hover { background: var(--raised); }
 .demo-link:hover strong, .topic-references a:hover strong { color: var(--mint); }
-.demo-list li:last-child a { border-radius: 0 0 var(--radius) var(--radius); }
+.topic-main > .demo-list li:last-child a, .demo-group:last-child li:last-child a { border-radius: 0 0 var(--radius) var(--radius); }
 .demo-description { display: block; margin-top: .1rem; color: var(--muted); font-size: .91rem; line-height: 1.45; }
 .demo-icon { width: 2.25rem; height: 2.25rem; border-radius: .4rem; color: var(--mint); background: var(--mint-bg); display: grid; place-items: center; }
 .demo-arrow, .topic-references svg { display: grid; color: var(--mint); }
@@ -18,7 +40,9 @@
 .topic-references a { grid-template-columns: minmax(0, 1fr) auto; padding: .72rem 1rem; }
 .topic-references li:last-child a { border-radius: 0 0 var(--radius) var(--radius); }
 @media (max-width: 740px) {
+  .topic-map summary, .topic-map-content { padding-inline: 1rem; }
   .topic { grid-template-columns: minmax(0, 1fr); }
   .topic-heading { padding: 1rem; }
+  .demo-group h3 { padding-inline: 1rem; }
   .demo-link { padding: .75rem 1rem; gap: .68rem; }
 }

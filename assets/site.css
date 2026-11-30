@@ -56,8 +56,9 @@ label { display: block; }
 .page-heading { display: grid; gap: .42rem; padding-block: 2rem 1.45rem; }
 .page-heading p { max-width: 70ch; }
 .demo-heading { padding-top: 1.65rem; }
-.topic-back { display: inline-flex; align-items: center; gap: .45rem; justify-self: start; margin-bottom: .35rem; font-size: .91rem; }
-.topic-back::before { content: "←"; speak: never; }
+.topic-back { display: inline-flex; align-items: center; gap: .45rem; justify-self: start; margin-bottom: .35rem; font-size: .91rem; text-decoration: none; }
+.topic-back svg { flex: none; }
+.topic-back span { text-decoration: underline; }
 .demo-reference { margin-block: -1rem 2rem; }
 .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: clamp(.95rem, 2vw, 1.3rem); min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .6rem .85rem; margin-bottom: .85rem; }

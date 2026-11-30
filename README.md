@@ -1,34 +1,83 @@
 # Demo Gallery
 
-A static catalog of interactive technical demos. English is the default. Use **中文** to switch to Simplified Chinese. [简体中文说明](./README.zh-CN.md)
+[English](./README.md) | [简体中文](./README.zh-CN.md)
+
+A collection of independent interactive technical concepts, research prototypes, and open-source community contributions.
 
 [Open Demo Gallery](https://forgottenlab.github.io/demo-gallery/)
 
-## Human-guided Conversation Management
+## 🎯 Why this project exists
 
-| Demo | Explore |
+Demo Gallery makes technical proposals easier to explore through small, interactive examples. It is a long-term home for prototypes across technical domains. The current collection explores two aspects of long-running conversations. The site opens in English by default, with a **中文** switch on every page.
+
+## 🧭 Research topics
+
+| Topic | Research question |
 | --- | --- |
-| [Dynamic Context Steering](https://forgottenlab.github.io/demo-gallery/demos/context-steering/) | Reorder abstract research priorities while preserving the original timeline and secondary explorations. |
-| [Conversation Relationships](https://forgottenlab.github.io/demo-gallery/demos/conversation-relationships/) | Annotate sample messages, connect topics, and check whether the research order forms a graph path. |
-| [Persistent Task Plan](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | Edit and reorder tasks, read source messages, and review simulated AI status suggestions. |
-| [Conversation Branching](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | Decide how to handle a topic shift and bring selected findings back into the main context. |
-| [Integrated Workspace](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | Switch between conversation, research context, task progress, and side exploration in one workspace. |
+| [Human-guided Conversation Management](https://forgottenlab.github.io/demo-gallery/#human-guided-conversation-management) | How can a person guide research, tasks, and side explorations within a long conversation? |
+| [Long-running Conversation Continuity](https://forgottenlab.github.io/demo-gallery/#long-running-conversation-continuity) | How can work resume in a linked conversation after a length limit, with a structured handoff and traceable evidence? |
 
-The gallery links the project discussion and task-progress contribution. The branching demo separately links a community proposal. [Discussion #64264](https://github.com/openai/codex/discussions/64264) · [Issue #64255](https://github.com/openai/codex/issues/64255) · [Community Issue #50606](https://github.com/openai/codex/issues/50606)
+The [Topic Map](https://forgottenlab.github.io/demo-gallery/#topic-map) connects the two topics with one undirected edge based on shared principles of context management, persistent task state, and traceable evidence. Technical dependencies, execution order, integration, and endorsement each require separate evidence. Select a node to filter the catalog and its community references. Select it again or use **Show all topics** to clear the filter. The map can be collapsed while the catalog remains accessible.
 
-## Run locally
+## 🧪 Interactive demos
 
-Start a static server from the repository root using Python 3, then open [the gallery](http://127.0.0.1:8000/). Stop the server with **Ctrl+C**.
+| Demos by group | Try it |
+| --- | --- |
+| Context & Exploration · [Dynamic Context Steering](https://forgottenlab.github.io/demo-gallery/demos/context-steering/) | Reorder research priorities while preserving the original timeline and secondary explorations. |
+| Context & Exploration · [Conversation Relationships](https://forgottenlab.github.io/demo-gallery/demos/conversation-relationships/) | Annotate conceptual relationships, set a separate research order, and check which adjacent priorities have an explicit connection. |
+| Context & Exploration · [Dynamic Intent & Context Management](https://forgottenlab.github.io/demo-gallery/demos/intent-management/) | Reorder priorities, reassess linked tasks, and confirm a new intent version. Execution authorization is tracked separately. |
+| Task & Direction · [Persistent Task Plan](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | Edit and reorder tasks, track progress and verification, inspect evidence, and confirm or reject simulated status suggestions. |
+| Task & Direction · [Conversation Branching](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | Continue, dismiss, or create a simulated branch. Choose which findings to bring back to the main context. |
+| Combined Experience · [Integrated Workspace](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | Use the shared conversation, research, task, and branching examples in one workspace. The intent-management and continuation prototypes have their own pages and state. |
+| Long-running Conversation Continuity · [Linked Conversation Continuation](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | At a simulated length limit, start a fresh chat or continue in a linked conversation. Review the handoff, inspect the chain, and trace selected entries to source messages. |
+
+The **Dynamic Intent & Context Management** example preserves the original transcript, evidence, and earlier intent versions. Explore, Balanced, and Execute change the optional Intent Guardian's scripted advice.
+
+The **Linked Conversation Continuation** example offers an original-conversation reference, a structured summary, and a summary with a source index. Index entries point to individual source messages. Deleted and revoked sources have distinct unavailable states. Historical approval is evidence of a past decision. Acting again requires checking the current instruction and actual state.
+
+## 💬 Community contributions and design figures
+
+- **ForgottenLab proposals.** The original conversation-management discussion and the persistent task progress issue inform the first topic. [Discussion #64264](https://github.com/openai/codex/discussions/64264) · [Issue #64255](https://github.com/openai/codex/issues/64255)
+- **Related community proposals.** The branching demo references tianlrz's scoped-handoff proposal. For continuity, ForgottenLab contributed the source-indexed continuation comment to another author's issue. Related proposals cover recovery after a hard limit and stable IDs for selective context transfer. [Issue #50606](https://github.com/openai/codex/issues/50606) · [Original Issue #36584](https://github.com/openai/codex/issues/36584) · [ForgottenLab's comment](https://github.com/openai/codex/issues/36584#issuecomment-7254808426) · [Issue #41531](https://github.com/openai/codex/issues/41531) · [Discussion #28865](https://github.com/openai/codex/discussions/28865)
+- **Intent-management design references.** The optional Guardian draws on theyv's Shape & Execute suggestion. Persistent work records, versioned specifications, and human decisions draw on dijarvrella's WorkLedger explanation. [Shape & Execute](https://github.com/theyv/shape-and-execute) · [WorkLedger](https://workledger-ai.com/product) · [WorkLedger reply](https://github.com/openai/codex/discussions/64264#discussioncomment-19997685)
+
+| Figure | Design shown | Source |
+| --- | --- | --- |
+| 1 and 1b | Fixed chronology, editable research priorities, and a user-selected research path | [Original discussion](https://github.com/openai/codex/discussions/64264) |
+| 2 | Conceptual workspace for tasks, research priorities, explorations, and message actions | [Original discussion](https://github.com/openai/codex/discussions/64264) |
+| 3 | Separation of research priorities and evolving task intent | [SVG](./docs/intent-management/figure-3.svg) · [PNG](./docs/intent-management/figure-3.png) · [Research priority and scope reply](https://github.com/openai/codex/discussions/64264#discussioncomment-19997850) |
+| 4 | Human-guided handling of emerging findings | [SVG](./docs/intent-management/figure-4.svg) · [PNG](./docs/intent-management/figure-4.png) · [Design follow-up](https://github.com/openai/codex/discussions/64264#discussioncomment-19997697) |
+
+## 🚀 Run locally
+
+From the repository root, start a static server with Python 3. Open the local gallery and press **Ctrl+C** in the terminal when finished. [Local gallery](http://127.0.0.1:8000/)
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-The relationships, task plan, branching, and integrated demos share the same scenarios and browser state. **Reset demo data** restores both scenarios across those demos. The abstract prototype resets separately. The language setting applies across the gallery. All examples use sample data and preset suggestions, and the demos send no data to external services.
+## 🧱 Project structure and validation
 
-## Maintain the gallery
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `assets/gallery.*`, `assets/topic-map.js` | Homepage, catalog rendering, and topic filter |
+| `assets/catalog.js`, `assets/site.*` | Topics, demo metadata, community references, and shared site controls |
+| `demos/<slug>/` | Independent demo entry points |
+| `docs/intent-management/` | Figure 3 and Figure 4 in SVG and PNG |
 
-- Add a self-contained demo in `demos/<slug>/` and register its title, description, path, and topic in `assets/catalog.js`. Add a topic there to get its own section with no gallery layout changes. References support Issue, Discussion, and Pull Request types.
-- Reuse the shared header, language control, and styles in `assets/`. Use relative URLs and give unrelated themes their own local-storage keys. The conversation theme retains `demo-gallery:conversation:v1` for existing browser data.
-- Test the site at desktop and mobile widths in both languages. Validate the repository prefix by serving the parent directory locally and opening `/demo-gallery/`, then follow each catalog entry and its topic return link.
-- Keep local engineering context, private logs, and screenshots outside the public file set.
+- Register each demo once in its topic in `assets/catalog.js`. Use a unique ID and a stable `demos/<slug>/` path. Topics can use a flat `demos` list or ordered bilingual `groups`. `findDemo` supplies the owning topic for the demo's return link.
+- Keep the existing topic anchors, `#topic-map`, and published paths stable. Register specific conceptual links in `topicRelationships` with `source`, `target`, and bilingual `description`. A standalone topic needs no edge.
+- Keep topic references in `references`, a demo's primary link in `demo.reference`, and supplementary links in `demo.relatedReferences` when the demo renders them. Reuse the shared header, language control, and relative URLs.
+- With Node.js 22 or later, run the catalog check below and run `node --check` for changed JavaScript. Verify both languages on desktop and mobile. Serve the parent folder locally to test `/demo-gallery/`, demo return links, and browser back and forward navigation.
+
+```powershell
+node --input-type=module -e "import { validateCatalog } from './assets/catalog.js'; validateCatalog()"
+```
+
+## 🛡 Scope, privacy, and contributions
+
+The demos are browser-based simulations with fictional examples and scripted suggestions. They use no accounts, real conversations, live models, telemetry, or external runtime requests. The continuity demo illustrates historical Git instructions without executing Git. Retrieval cost and performance have not been measured.
+
+Language preference is shared across the site. Relationships, task plan, branching, and the integrated workspace share `demo-gallery:conversation:v1`. The intent and continuation demos use `demo-gallery:intent-management:v1` and `demo-gallery:continuation:v1` respectively. Each reset affects its own demo or shared group. Dynamic Context Steering keeps its state in the current page. The topic filter is temporary.
+
+For feedback or changes, follow the ForgottenLab contribution guidance. Keep private logs, local records, and screenshots outside public changes. This repository currently has no declared license. [Contribution guidelines](https://github.com/forgottenlab/.github/blob/main/CONTRIBUTING.md)

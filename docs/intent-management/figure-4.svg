@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="698" viewBox="0 0 1120 698" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">Figure 4. Human-guided handling of emerging findings</title>
+  <desc id="figure-desc">An ordinary clarification can go straight to user handling. The optional simulated Guardian offers a dismissible, version-bound suggestion. The user can continue, defer, create a branch, reassess linked tasks or review intent. Only confirmation creates an intent version.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#a9f0cd"/></marker></defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #eef4f1; }
+    .title { font-size: 34px; font-weight: 710; letter-spacing: -.75px; }
+    .subtitle, .hint, .row-note { fill: #adbfba; font-size: 17px; }
+    .heading { font-size: 19px; font-weight: 675; }
+    .mint { fill: #a9f0cd; }
+    .amber { fill: #ffc491; }
+    .number { font: 650 14px ui-monospace, monospace; fill: #a9f0cd; }
+    .lane { fill: #17211f; stroke: #374742; stroke-width: 1; }
+    .accent-lane { fill: #1c3029; stroke: #507b68; stroke-width: 1; }
+    .warn-lane { fill: #2b251e; stroke: #765d48; stroke-width: 1; }
+    .line { fill: none; stroke: #a9f0cd; stroke-width: 1.5; marker-end: url(#arrow); }
+    .divider { fill: none; stroke: #374742; stroke-width: 1; }
+    .dash { stroke-dasharray: 5 5; }
+  </style>
+  <rect width="1120" height="698" fill="#101615"/>
+  
+  <text x="44" y="58" class="title">Human-guided handling of emerging findings</text>
+  <text x="44" y="89" class="subtitle">Figure 4 · Concept design using a fictional startup regression</text>
+
+  <rect x="44" y="120" width="495" height="82" rx="11" class="lane"/>
+  <text x="64" y="151" class="heading">New finding or clarification</text>
+  <text x="64" y="179" class="row-note">Inspect the source, verification status and evidence.</text>
+  <path d="M544 160h30" class="line dash"/>
+  <rect x="583" y="120" width="493" height="82" rx="11" class="warn-lane"/>
+  <text x="603" y="151" class="heading amber">Optional Intent Guardian · simulated</text>
+  <text x="603" y="179" class="row-note">Version-bound advice. Accept or dismiss.</text>
+  <path d="M830 203v25q0 16-16 16h-98v9" class="line dash"/>
+  <path d="M292 202v51" class="line"/>
+
+  <rect x="44" y="264" width="1032" height="72" rx="11" class="accent-lane"/>
+  <text x="64" y="294" class="heading mint">User handles the finding</text>
+  <text x="64" y="318" class="row-note">Ordinary findings can be handled directly. Accepting a suggestion applies the handling choice.</text>
+
+  <path d="M560 337v24M166 361h787" class="divider"/>
+  <path d="M166 361v18" class="line"/>
+  <path d="M428 361v18" class="line"/>
+  <path d="M691 361v18" class="line"/>
+  <path d="M953 361v18" class="line"/>
+
+  <rect x="44" y="387" width="244" height="166" rx="10" class="lane"/>
+  <text x="60" y="418" class="heading">Continue or defer</text>
+  <text x="60" y="450" class="row-note">Investigate now or save</text>
+  <text x="60" y="474" class="row-note">the finding for later.</text>
+  <text x="60" y="518" class="number">ACTIVITY ONLY</text>
+
+  <rect x="306" y="387" width="244" height="166" rx="10" class="lane"/>
+  <text x="322" y="418" class="heading">Create branch</text>
+  <text x="322" y="450" class="row-note">Return selected findings</text>
+  <text x="322" y="474" class="row-note">with source and status.</text>
+  <text x="322" y="518" class="number">ACTIVITY ONLY</text>
+
+  <rect x="568" y="387" width="244" height="166" rx="10" class="lane"/>
+  <text x="584" y="418" class="heading">Reassess linked tasks</text>
+  <text x="584" y="450" class="row-note">Mark review or blocker.</text>
+  <text x="584" y="474" class="row-note">Keep previous progress.</text>
+  <text x="584" y="518" class="number">INTENT UNCHANGED</text>
+
+  <rect x="830" y="387" width="246" height="166" rx="10" class="accent-lane"/>
+  <text x="846" y="418" class="heading">Review intent</text>
+  <text x="846" y="450" class="row-note">Compare before and after.</text>
+  <text x="846" y="474" class="row-note">Cancel to keep the intent.</text>
+  <text x="846" y="518" class="number">CONFIRM → NEW VERSION</text>
+
+  <path d="M44 585h1032" class="divider"/>
+  <text x="44" y="621" class="heading amber">Keep the record</text>
+  <text x="44" y="647" class="hint">Original history, counterevidence and previous intent versions remain available.</text>
+  <text x="44" y="670" class="hint">Pending suggestions from an earlier version become superseded. Execution authorization stays independent.</text>
+
+</svg>

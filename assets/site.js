@@ -55,6 +55,9 @@ export function mountDemo(translations, onChange) {
   mountHeader(root);
   const topicLink = document.getElementById('demo-topic');
   topicLink.href = root + '#' + topic.id;
+  topicLink.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg><span></span>`;
+  const topicLabel = topicLink.querySelector('span');
   let referenceLink;
   if (demo.reference) {
     const reference = document.createElement('p');
@@ -69,7 +72,7 @@ export function mountDemo(translations, onChange) {
     zh: { ...translations.zh, pageTitle: demo.title.zh + ' · 演示目录', gallery: '演示目录', skip: '跳到主要内容' }
   };
   setupLanguage(labels, locale => {
-    topicLink.textContent = topic.title[locale];
+    topicLabel.textContent = topic.title[locale];
     document.getElementById('demo-title').textContent = demo.title[locale];
     document.getElementById('demo-intro').textContent = demo.description[locale];
     if (referenceLink) referenceLink.textContent = demo.reference.label[locale];

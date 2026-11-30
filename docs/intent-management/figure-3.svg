@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">Figure 3. Research priorities and evolving task intent</title>
+  <desc id="figure-desc">Fixed conversation and evidence underpin three separate actions. Context steering changes research order only. Reassessment marks only linked tasks without changing intent. A user-confirmed intent revision keeps prior versions and evidence. Authorization remains independent.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#a9f0cd"/></marker></defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #eef4f1; }
+    .title { font-size: 34px; font-weight: 710; letter-spacing: -.75px; }
+    .subtitle, .hint, .row-note { fill: #adbfba; font-size: 17px; }
+    .heading { font-size: 19px; font-weight: 675; }
+    .mint { fill: #a9f0cd; }
+    .amber { fill: #ffc491; }
+    .number { font: 650 14px ui-monospace, monospace; fill: #a9f0cd; }
+    .lane { fill: #17211f; stroke: #374742; stroke-width: 1; }
+    .accent-lane { fill: #1c3029; stroke: #507b68; stroke-width: 1; }
+    .warn-lane { fill: #2b251e; stroke: #765d48; stroke-width: 1; }
+    .line { fill: none; stroke: #a9f0cd; stroke-width: 1.5; marker-end: url(#arrow); }
+    .divider { fill: none; stroke: #374742; stroke-width: 1; }
+    .dash { stroke-dasharray: 5 5; }
+  </style>
+  <rect width="1120" height="650" fill="#101615"/>
+  
+  <text x="44" y="58" class="title">Research priorities and evolving task intent</text>
+  <text x="44" y="89" class="subtitle">Figure 3 · Concept design using a fictional startup regression</text>
+
+  <rect x="44" y="116" width="1032" height="78" rx="11" class="lane"/>
+  <text x="64" y="148" class="heading">Original conversation and evidence</text>
+  <text x="64" y="174" class="row-note">Fixed chronology: report → trace review → initialization hypothesis → chart question</text>
+  <text x="1015" y="148" text-anchor="end" class="number">READ-ONLY</text>
+
+  <rect x="44" y="212" width="1032" height="100" rx="11" class="lane"/>
+  <text x="64" y="242" class="number">LEVEL 1</text>
+  <text x="64" y="272" class="heading">Context steering</text>
+  <path d="M293 228v68" class="divider"/>
+  <text x="317" y="249" class="heading mint">AB → AC becomes AC → AB</text>
+  <text x="317" y="277" class="row-note">Reorder or set aside a topic.</text>
+  <path d="M690 246h48" class="line"/>
+  <text x="758" y="250" class="heading">Activity log</text>
+  <text x="758" y="278" class="row-note">Active intent stays at v1.</text>
+
+  <rect x="44" y="326" width="1032" height="100" rx="11" class="lane"/>
+  <text x="64" y="356" class="number">LEVEL 2</text>
+  <text x="64" y="386" class="heading">Task reassessment</text>
+  <path d="M293 342v68" class="divider"/>
+  <text x="317" y="363" class="heading mint">A sample lacks a phase marker</text>
+  <text x="317" y="391" class="row-note">Review timings and block the repeat plan.</text>
+  <path d="M690 360h48" class="line"/>
+  <text x="758" y="365" class="heading">Impact + activity log</text>
+  <text x="758" y="392" class="row-note">v1 and past progress are retained.</text>
+
+  <rect x="44" y="440" width="1032" height="103" rx="11" class="accent-lane"/>
+  <text x="64" y="470" class="number">LEVEL 3</text>
+  <text x="64" y="500" class="heading">Intent revision</text>
+  <path d="M293 456v69" class="divider"/>
+  <text x="317" y="477" class="heading mint">Propose a chart specification</text>
+  <text x="317" y="505" class="row-note">Compare goal, scope and acceptance.</text>
+  <path d="M690 474h48" class="line"/>
+  <text x="758" y="477" class="heading">User confirms → v2</text>
+  <text x="758" y="505" class="row-note">Keep v1 and its evidence.</text>
+
+  <path d="M44 568h1032" class="divider"/>
+  <text x="44" y="601" class="heading amber">Authorization stays independent</text>
+  <text x="44" y="626" class="hint">The same limits apply to every level. Unaffected tasks may continue and counterevidence stays available.</text>
+
+</svg>
