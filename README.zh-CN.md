@@ -29,11 +29,14 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | 任务与方向 · [持久化任务计划](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | 编辑和排序任务，跟踪进度与核验状态，查看证据，并确认或拒绝模拟状态建议。 |
 | 任务与方向 · [对话分支](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | 选择继续、忽略建议或创建模拟分支，再决定带回主线上下文的发现。 |
 | 综合体验 · [综合工作台](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | 在同一个工作台使用共用的对话、研究、任务与分支示例。意图管理和续接原型有独立页面与状态。 |
+| 阅读与交互 · [流式响应滚动与跟随机制](./demos/streaming-scroll/) | 比较跟随实时回复与从头阅读，体验键盘翻页、暂时暂停与恢复、四种回复场景及滚动诊断。 |
 | 长期对话连续性 · [关联对话续接](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | 达到模拟长度上限后，普通新建聊天或创建关联会话。审核交接内容、查看会话链，并追溯所选条目的来源消息。 |
 
 **动态意图与上下文管理**保留原始对话、证据和早期意图版本。探索优先、均衡及执行优先三种模式影响可选意图守护助手的预设建议。
 
 **关联对话续接**提供原始会话引用、结构化摘要、带来源索引的摘要三种方式。索引可定位具体来源消息。来源删除与权限撤销分别呈现不可用状态。历史授权记录的是过去的决定，执行前须核对当前指令和实际状态。
+
+**流式响应滚动与跟随机制**使用本地预设回复，提供 30、75、180、360 四档速度，也可在 20 至 500 之间自定义。单位为每秒输出的 Unicode 码点数。可选择纯文本、混合 Markdown、预设准备摘要或生成途中增高的图表。混合 Markdown 用预设内容演示标题、段落、列表、表格和围栏代码块。聚焦对话记录后，可用空格或 Shift + 空格翻页。离开底部会暂时暂停跟随，设置开启时可滚回底部或点击「跳到最新内容」恢复。 [图 1 · 开启与关闭跟随](./docs/streaming-scroll/figure-1.png) · [图 2 · 暂停与恢复](./docs/streaming-scroll/figure-2.png)
 
 ## 💬 社区贡献与设计图示
 
@@ -56,6 +59,8 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
+启动服务器后可直接访问该演示。 [本地流式演示](http://127.0.0.1:8000/demos/streaming-scroll/)
+
 ## 🧱 项目结构与验证
 
 | 路径 | 用途 |
@@ -64,6 +69,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | `assets/catalog.js`、`assets/site.*` | 主题、演示信息、社区引用及共享站点控件 |
 | `demos/<slug>/` | 每个演示的独立入口 |
 | `docs/intent-management/` | Figure 3 和 Figure 4 的 SVG 与 PNG |
+| `docs/streaming-scroll/`、`tests/streaming_scroll.py` | 流式演示实录图与浏览器回归脚本 |
 
 - 在 `assets/catalog.js` 所属主题下登记演示一次，使用唯一 ID 和稳定的 `demos/<slug>/` 路径。主题可使用平铺的 `demos` 或有序的双语 `groups`。`findDemo` 为演示返回链接提供所属主题。
 - 保持现有主题锚点、`#topic-map` 和公开路径稳定。用 `topicRelationships` 的 `source`、`target` 及双语 `description` 登记明确的概念关联。独立主题无需连线。
@@ -74,10 +80,18 @@ python -m http.server 8000 --bind 127.0.0.1
 node --input-type=module -e "import { validateCatalog } from './assets/catalog.js'; validateCatalog()"
 ```
 
+流式演示的浏览器回归需要 Python Playwright 和已安装的 Chrome 或 Edge。脚本临时启动本地服务，并按 `/demo-gallery/` 子路径测试。追加 `--figures docs/streaming-scroll` 可重新生成两张对比 PNG。
+
+```powershell
+python tests/streaming_scroll.py --channel chrome
+```
+
 ## 🛡 范围、隐私与贡献
 
 演示使用虚构示例和预设建议，在浏览器中模拟操作，不使用账号、真实对话、在线模型、遥测或外部运行时请求。续接演示展示历史 Git 指令的含义，无实际 Git 操作。尚未测量检索的成本与性能。
 
 语言偏好全站共享。对话关系、任务计划、分支和综合工作台共用 `demo-gallery:conversation:v1`。意图与续接演示分别使用 `demo-gallery:intent-management:v1` 和 `demo-gallery:continuation:v1`。重置仅影响各自的演示或共用状态的演示组。动态上下文引导的状态保留在当前页面。主题筛选是临时状态。
+
+流式演示使用 `demo-gallery:streaming-scroll:follow:v1` 保存跟随偏好。提示词和回复保留在当前页面。重置清空对话和演示控件，保留跟随偏好。
 
 提交反馈或改动可参考 ForgottenLab 的贡献指南。私有日志、本地记录和截图应留在公开改动范围之外。本仓库当前未声明许可证。[贡献指南](https://github.com/forgottenlab/.github/blob/main/CONTRIBUTING.md)

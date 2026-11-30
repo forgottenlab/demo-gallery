@@ -28,6 +28,7 @@ const icons = {
   branch: 'M6 7v10m0-4h6a6 6 0 0 0 6-6M6 3a2 2 0 1 0 .01 4A2 2 0 0 0 6 3Zm0 14a2 2 0 1 0 .01 4A2 2 0 0 0 6 17ZM18 3a2 2 0 1 0 .01 4A2 2 0 0 0 18 3Z',
   integrated: 'M3 3h18v18H3zM3 9h18m-9 0v12',
   continuation: 'M8 3H3v8h7l3 3v-3h2V3H8Zm7 5h6v10h-4l-3 3v-3H8v-3',
+  streaming: 'M4 5h14M4 9h10M4 13h7m6-1v8m-4-4 4 4 4-4',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   external: 'M13 4h7v7m0-7-8 8m7 2v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'
 };

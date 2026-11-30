@@ -29,11 +29,14 @@ The [Topic Map](https://forgottenlab.github.io/demo-gallery/#topic-map) connects
 | Task & Direction · [Persistent Task Plan](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | Edit and reorder tasks, track progress and verification, inspect evidence, and confirm or reject simulated status suggestions. |
 | Task & Direction · [Conversation Branching](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | Continue, dismiss, or create a simulated branch. Choose which findings to bring back to the main context. |
 | Combined Experience · [Integrated Workspace](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | Use the shared conversation, research, task, and branching examples in one workspace. The intent-management and continuation prototypes have their own pages and state. |
+| Reading & Interaction · [Streaming Response Scroll & Follow](./demos/streaming-scroll/) | Compare following a live reply with reading from the start. Try keyboard paging, temporary pause and resume, four response scenarios, and live scroll measurements. |
 | Long-running Conversation Continuity · [Linked Conversation Continuation](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | At a simulated length limit, start a fresh chat or continue in a linked conversation. Review the handoff, inspect the chain, and trace selected entries to source messages. |
 
 The **Dynamic Intent & Context Management** example preserves the original transcript, evidence, and earlier intent versions. Explore, Balanced, and Execute change the optional Intent Guardian's scripted advice.
 
 The **Linked Conversation Continuation** example offers an original-conversation reference, a structured summary, and a summary with a source index. Index entries point to individual source messages. Deleted and revoked sources have distinct unavailable states. Historical approval is evidence of a past decision. Acting again requires checking the current instruction and actual state.
+
+The **Streaming Response Scroll & Follow** prototype streams local samples at 30, 75, 180, or 360 Unicode code points per second, or at a custom rate from 20 to 500. Choose a plain-text reply, a structured Markdown sample, a scripted preparation summary, or a reply with a chart that grows during generation. The Markdown sample demonstrates headings, paragraphs, lists, tables, and fenced code blocks using predefined content. Focus the transcript to page with Space or Shift + Space. Scrolling away temporarily pauses live follow. Returning to the bottom or selecting **Jump to latest** resumes it while the saved setting is on. [Figure 1 · Follow on and off](./docs/streaming-scroll/figure-1.png) · [Figure 2 · Pause and resume](./docs/streaming-scroll/figure-2.png)
 
 ## 💬 Community contributions and design figures
 
@@ -56,6 +59,8 @@ From the repository root, start a static server with Python 3. Open the local ga
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
+Open the stream directly after starting that server. [Local streaming demo](http://127.0.0.1:8000/demos/streaming-scroll/)
+
 ## 🧱 Project structure and validation
 
 | Path | Purpose |
@@ -64,6 +69,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | `assets/catalog.js`, `assets/site.*` | Topics, demo metadata, community references, and shared site controls |
 | `demos/<slug>/` | Independent demo entry points |
 | `docs/intent-management/` | Figure 3 and Figure 4 in SVG and PNG |
+| `docs/streaming-scroll/`, `tests/streaming_scroll.py` | Captures from the streaming demo and its browser regression script |
 
 - Register each demo once in its topic in `assets/catalog.js`. Use a unique ID and a stable `demos/<slug>/` path. Topics can use a flat `demos` list or ordered bilingual `groups`. `findDemo` supplies the owning topic for the demo's return link.
 - Keep the existing topic anchors, `#topic-map`, and published paths stable. Register specific conceptual links in `topicRelationships` with `source`, `target`, and bilingual `description`. A standalone topic needs no edge.
@@ -74,10 +80,18 @@ python -m http.server 8000 --bind 127.0.0.1
 node --input-type=module -e "import { validateCatalog } from './assets/catalog.js'; validateCatalog()"
 ```
 
+The streaming browser regression uses Python Playwright and an installed Chrome or Edge. It starts a temporary local server at `/demo-gallery/`. Add `--figures docs/streaming-scroll` to regenerate the comparison PNGs.
+
+```powershell
+python tests/streaming_scroll.py --channel chrome
+```
+
 ## 🛡 Scope, privacy, and contributions
 
 The demos are browser-based simulations with fictional examples and scripted suggestions. They use no accounts, real conversations, live models, telemetry, or external runtime requests. The continuity demo illustrates historical Git instructions without executing Git. Retrieval cost and performance have not been measured.
 
 Language preference is shared across the site. Relationships, task plan, branching, and the integrated workspace share `demo-gallery:conversation:v1`. The intent and continuation demos use `demo-gallery:intent-management:v1` and `demo-gallery:continuation:v1` respectively. Each reset affects its own demo or shared group. Dynamic Context Steering keeps its state in the current page. The topic filter is temporary.
+
+The streaming demo saves its follow preference under `demo-gallery:streaming-scroll:follow:v1`. Prompts and replies live in the current page. Reset clears the conversation and demo controls while retaining that preference.
 
 For feedback or changes, follow the ForgottenLab contribution guidance. Keep private logs, local records, and screenshots outside public changes. This repository currently has no declared license. [Contribution guidelines](https://github.com/forgottenlab/.github/blob/main/CONTRIBUTING.md)

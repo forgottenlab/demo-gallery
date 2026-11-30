@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare reading positions, keyboard scrolling, and live follow in a locally simulated AI conversation.">
+  <title>Streaming Response Scroll &amp; Follow · Demo Gallery</title>
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./streaming.css">
+  <script type="module" src="./demo.js"></script>
+</head>
+<body data-demo="streaming-scroll">
+  <a class="skip button" href="#main" data-i="skip">Skip to content</a>
+  <header id="site-header" class="bar"></header>
+  <main id="main" class="wrap stream-page" tabindex="-1">
+    <header class="page-heading demo-heading">
+      <a class="topic-back" id="demo-topic" href="../../#human-guided-conversation-management">Human-guided Conversation Management</a>
+      <h1 id="demo-title">Streaming Response Scroll &amp; Follow</h1>
+      <p id="demo-intro" class="muted">Compare keeping your place with following a live reply, and try both modes using the keyboard.</p>
+    </header>
+    <noscript><p>Enable JavaScript to use this demo. / 请启用 JavaScript 以使用此演示。</p></noscript>
+    <div class="stream-workspace">
+      <section class="panel stream-chat" aria-labelledby="chat-title">
+        <header class="stream-toolbar">
+          <div class="stream-chat-heading">
+            <h2 id="chat-title" data-i="chat">Conversation</h2>
+            <span id="generation" class="muted small" data-phase="idle">Ready</span>
+          </div>
+          <div class="stream-toolbar-actions">
+            <a class="stream-mobile-settings" href="#stream-controls" data-i="settings">Demo controls</a>
+            <span id="follow-state" class="stream-state" data-state="following" role="status">Following</span>
+          </div>
+        </header>
+        <div id="transcript" class="stream-viewport" role="region" aria-labelledby="transcript-label" aria-describedby="keyboard-hint" tabindex="0">
+          <span id="transcript-label" class="sr-only" data-i="transcript">Scrollable transcript</span>
+          <div id="transcript-content" class="stream-transcript">
+            <div id="empty-transcript" class="stream-empty">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h14M4 9h10M4 13h7m6-1v8m-4-4 4 4 4-4"/></svg>
+              <h3 data-i="emptyTitle">Try a streaming reply</h3>
+              <p class="muted" data-i="emptyText">Send a message, then scroll up while the reply is still arriving.</p>
+              <button id="sample" type="button" data-i="sample">Use a sample prompt</button>
+            </div>
+            <ol id="turns" class="stream-turns"></ol>
+          </div>
+        </div>
+        <div class="stream-reader-tools">
+          <p id="keyboard-hint" class="muted small" data-i="keyboard">Focus the transcript to page with Space or Shift + Space.</p>
+          <button id="jump" class="stream-jump" type="button">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4m-9 7h10"/></svg>
+            <span data-i="jump">Jump to latest</span>
+          </button>
+        </div>
+        <form id="composer" class="stream-composer" aria-labelledby="prompt-label">
+          <label id="prompt-label" class="sr-only" for="prompt" data-i="prompt">Message</label>
+          <textarea id="prompt" name="prompt" rows="2" maxlength="2000" aria-describedby="simulation"></textarea>
+          <div class="stream-compose-footer">
+            <p id="simulation" class="muted small" data-i="simulation">Independent concept demo. Replies and preparation steps are scripted locally. Your prompt stays on this page.</p>
+            <div class="actions stream-compose-actions">
+              <button id="regenerate" type="button" aria-disabled="true" data-i="regenerate">Regenerate</button>
+              <button id="stop" type="button" aria-disabled="true" data-i="stop">Stop</button>
+              <button id="send" class="primary" type="submit" data-i="send">Send</button>
+            </div>
+          </div>
+        </form>
+        <div id="announcement" class="sr-only" role="status" aria-atomic="true"></div>
+      </section>
+      <aside id="stream-controls" class="panel stream-controls" aria-labelledby="controls-title" tabindex="-1">
+        <div class="stream-controls-heading">
+          <h2 id="controls-title" data-i="settings">Demo controls</h2>
+          <button id="reset" type="button" data-i="reset">Reset demo</button>
+        </div>
+        <div class="stream-setting">
+          <label class="stream-check"><input id="follow" type="checkbox" aria-describedby="follow-description" checked> <span data-i="follow">Follow live responses</span></label>
+          <p id="follow-description" class="muted small" data-i="followHelp">Automatically follow new content while a response is being generated.</p>
+        </div>
+        <div class="stream-setting">
+          <label for="scenario" data-i="scenario">Response scenario</label>
+          <select id="scenario">
+            <option value="plain" data-i="plain">Plain text</option>
+            <option value="markdown" data-i="markdown">Mixed Markdown</option>
+            <option value="thinking" data-i="thinking">Preparation summary + response</option>
+            <option value="dynamic" data-i="dynamic">Dynamic components</option>
+          </select>
+        </div>
+        <fieldset class="stream-setting stream-speed">
+          <legend data-i="speed">Streaming speed</legend>
+          <div id="presets" class="stream-presets">
+            <button type="button" data-speed="30" aria-pressed="false" data-i="slow">Slow</button>
+            <button type="button" data-speed="75" aria-pressed="true" data-i="moderate">Moderate</button>
+            <button type="button" data-speed="180" aria-pressed="false" data-i="fast">Fast</button>
+            <button type="button" data-speed="360" aria-pressed="false" data-i="veryFast">Very fast</button>
+          </div>
+          <label class="stream-range-label" for="speed"><span data-i="custom">Custom speed</span><span id="speed-value">75 chars/s</span></label>
+          <input id="speed" type="range" min="20" max="500" step="5" value="75" aria-describedby="speed-help">
+          <p id="speed-help" class="muted small" data-i="speedHelp">Simulated characters per second.</p>
+        </fieldset>
+        <div class="stream-setting">
+          <label class="stream-check"><input id="diagnostics-toggle" type="checkbox" aria-controls="diagnostics"> <span data-i="diagnostics">Show scroll diagnostics</span></label>
+          <label class="stream-check"><input id="theme" type="checkbox"> <span data-i="light">Use light appearance</span></label>
+        </div>
+      </aside>
+      <section id="diagnostics" class="panel stream-diagnostics" aria-labelledby="diagnostics-title" hidden>
+        <h2 id="diagnostics-title" data-i="diagnosticsTitle">Scroll diagnostics</h2>
+        <dl id="metrics"></dl>
+        <ol id="transitions" aria-label="Recent state transitions"></ol>
+      </section>
+      <details class="panel stream-guide">
+        <summary data-i="guide">How the reading modes work</summary>
+        <div class="stream-guide-copy">
+          <p data-i="guideModes"></p>
+          <p data-i="guideSpeed"></p>
+          <p data-i="guideResume"></p>
+          <p data-i="guideSamples"></p>
+        </div>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

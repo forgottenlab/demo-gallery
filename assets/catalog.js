@@ -51,6 +51,11 @@ export const topics = [{
       demo('integrated', 'conversation', 'integrated',
         { en: 'Integrated Workspace', zh: '综合工作台' },
         { en: 'Switch between conversation, research context, tasks, and side exploration.', zh: '在对话、研究上下文、任务和支线探索之间切换。' })
+    ]),
+    group({ en: 'Reading & Interaction', zh: '阅读与交互' }, [
+      demo('streaming-scroll', 'streaming-scroll', 'streaming',
+        { en: 'Streaming Response Scroll & Follow', zh: '流式响应滚动与跟随机制' },
+        { en: 'Compare keeping your place with following a live reply, and try both modes using the keyboard.', zh: '比较保持阅读位置和跟随实时回复两种方式，并用键盘体验切换。' })
     ])
   ],
   references: [
