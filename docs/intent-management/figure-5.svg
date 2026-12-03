@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1064" viewBox="0 0 1120 1064" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">Figure 5. Pointer Goal, runtime state, and governance state</title>
+  <desc id="figure-desc">A simulated native Goal points at one approved intent. Official runtime markers stay separate from prototype governance labels. A pause that is requested, failed, unconfirmed, or unknown leaves runtime Active. Only a confirmed pause shows Paused. The person then chooses how to continue. An older proposal cannot replace a newer confirmed intent.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#a9f0cd"/></marker></defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #eef4f1; }
+    .title { font-size: 32px; font-weight: 710; letter-spacing: -.7px; }
+    .subtitle, .hint, .row-note { fill: #adbfba; font-size: 16px; }
+    .heading { font-size: 18px; font-weight: 675; }
+    .mint { fill: #a9f0cd; }
+    .amber { fill: #ffc491; }
+    .number { font: 650 13px ui-monospace, monospace; fill: #a9f0cd; }
+    .lane { fill: #17211f; stroke: #374742; stroke-width: 1; }
+    .accent-lane { fill: #1c3029; stroke: #507b68; stroke-width: 1; }
+    .warn-lane { fill: #2b251e; stroke: #765d48; stroke-width: 1; }
+    .line { fill: none; stroke: #a9f0cd; stroke-width: 1.5; marker-end: url(#arrow); }
+    .divider { fill: none; stroke: #374742; stroke-width: 1; }
+  </style>
+  <rect width="1120" height="1064" fill="#101615"/>
+
+  <text x="44" y="52" class="title">Pointer Goal, runtime, and governance</text>
+  <text x="44" y="80" class="subtitle">Figure 5 · Browser simulation. Not observed Codex behavior.</text>
+
+  <rect x="44" y="104" width="470" height="168" rx="11" class="lane"/>
+  <text x="64" y="134" class="number">NATIVE GOAL · THREAD-SCOPED</text>
+  <text x="64" y="164" class="heading">Objective text is only a pointer</text>
+  <text x="64" y="192" class="row-note">It names the approved Active intent.</text>
+  <text x="64" y="216" class="row-note">It is not a second copy of the goal.</text>
+  <text x="64" y="248" class="number">OFFICIAL CAPABILITY · SIMULATED HERE</text>
+
+  <path d="M522 188h68" class="line"/>
+
+  <rect x="606" y="104" width="470" height="168" rx="11" class="accent-lane"/>
+  <text x="626" y="134" class="number">PERSISTENT ACTIVE INTENT</text>
+  <text x="626" y="164" class="heading">One approved record</text>
+  <text x="626" y="192" class="row-note">Goal, scope, constraints, acceptance,</text>
+  <text x="626" y="216" class="row-note">and execution authorization.</text>
+  <text x="626" y="248" class="number">THIS IS THE SOURCE OF THE OBJECTIVE</text>
+
+  <text x="44" y="304" class="hint">Unverified convention. A pointer is not claimed to be more reliable than a direct Goal.</text>
+  <text x="44" y="328" class="hint">A task file is not authorization, and its text cannot prove that a person approved a change.</text>
+
+  <rect x="44" y="352" width="500" height="236" rx="11" class="lane"/>
+  <text x="64" y="384" class="heading">Native runtime state</text>
+  <text x="64" y="414" class="row-note">Active — not paused, blocked, complete, or budget-limited</text>
+  <text x="64" y="442" class="row-note">Paused — official status; explicit user request only</text>
+  <text x="64" y="470" class="row-note">Blocked — three recurring turns; not set in this demo</text>
+  <text x="64" y="498" class="row-note">Complete — objective achieved; not set in this demo</text>
+  <text x="64" y="534" class="hint">Budget-limited and clear stay with the user or system.</text>
+  <text x="64" y="560" class="number">OFFICIAL NAMES · NOT GOVERNANCE LABELS</text>
+
+  <rect x="576" y="352" width="500" height="236" rx="11" class="warn-lane"/>
+  <text x="596" y="384" class="heading amber">Intent governance state</text>
+  <text x="596" y="414" class="row-note">Confirmed intent</text>
+  <text x="596" y="442" class="row-note">Reassessment proposed · Pause requested</text>
+  <text x="596" y="470" class="row-note">Awaiting decision · Archived decision</text>
+  <text x="596" y="498" class="row-note">Revision approved is a decision record</text>
+  <text x="596" y="534" class="hint">These labels belong to the prototype.</text>
+  <text x="596" y="560" class="number">NOT OFFICIAL CODEX LIFECYCLE STATES</text>
+
+  <rect x="44" y="612" width="1032" height="292" rx="11" class="lane"/>
+  <text x="64" y="646" class="heading">Reassessment does not authorize a new objective</text>
+  <text x="64" y="678" class="mint">Failed assumption</text>
+  <text x="250" y="678" class="row-note">Evidence only. The approved intent stays.</text>
+  <text x="64" y="710" class="mint">Reassessment proposed</text>
+  <text x="290" y="710" class="row-note">Governance label. Runtime stays Active.</text>
+  <text x="64" y="742" class="mint">Pause requested</text>
+  <text x="230" y="742" class="row-note">Still Active. Ending a turn does not confirm it.</text>
+  <text x="64" y="774" class="amber">Unconfirmed, failed, or unknown</text>
+  <text x="430" y="774" class="row-note">Do not show execution as stopped.</text>
+  <text x="64" y="806" class="mint">Confirmed pause</text>
+  <text x="230" y="806" class="row-note">Runtime Paused. Governance: Awaiting decision.</text>
+  <text x="64" y="846" class="heading">Then the person chooses</text>
+  <text x="64" y="876" class="row-note">Keep the objective · Reassess feasibility · Separate investigation · Approve a revision · Archive</text>
+
+  <text x="44" y="944" class="heading amber">Protected record, append-only findings</text>
+  <text x="44" y="972" class="hint">Until a revision is confirmed, intent, scope, constraints, acceptance, and authorization stay as approved.</text>
+  <text x="44" y="996" class="hint">A stale proposal cannot replace a newer confirmed intent. Turn end, auto-continue suppression, and Paused differ.</text>
+  <text x="44" y="1024" class="hint">Conditional-pause reliability is unverified. This figure is not a Codex experiment.</text>
+</svg>

@@ -33,10 +33,20 @@ export const topics = [{
       demo('relationships', 'conversation-relationships', 'relationships',
         { en: 'Conversation Relationships', zh: '对话关系' },
         { en: 'Annotate messages, connect topics, and test a research path.', zh: '标记消息、关联主题，并检验研究顺序是否构成路径。' }),
-      demo('intent-management', 'intent-management', 'steering',
-        { en: 'Dynamic Intent & Context Management', zh: '动态意图与上下文管理' },
-        { en: 'Adjust research priorities, reassess work, or confirm a change to the task intent.', zh: '调整研究优先级、重新评估任务，或确认修订任务意图。' },
-        { url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-19997850', label: { en: 'Discussion · Research priority and task scope', zh: '讨论 · 研究优先级与任务范围' } })
+      {
+        ...demo('intent-management', 'intent-management', 'steering',
+          { en: 'Dynamic Intent & Context Management', zh: '动态意图与上下文管理' },
+          { en: 'Compare a pointer Goal with the approved intent, distinguish runtime from governance, and confirm any revision.', zh: '对照指针式 Goal 与已批准意图，区分运行状态与治理状态，并确认任何修订。' },
+          { url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-19997850', label: { en: 'Discussion · Research priority and task scope', zh: '讨论 · 研究优先级与任务范围' } }),
+        relatedReferences: [
+          { kind: 'official', url: 'https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex', label: { en: 'Using Goals in Codex', zh: '在 Codex 中使用 Goal' } },
+          { kind: 'official', url: 'https://github.com/openai/codex/blob/main/codex-rs/ext/goal/src/spec.rs', label: { en: 'Goal tool status contract', zh: 'Goal 工具的状态约定' } },
+          { kind: 'official', url: 'https://github.com/openai/codex/blob/main/codex-rs/ext/goal/templates/goals/continuation.md', label: { en: 'Goal continuation prompt', zh: 'Goal 续接提示' } },
+          { kind: 'community', url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-20019393', label: { en: 'SebastiaanBoon · pointer and TASK.md convention, described as untested', zh: 'SebastiaanBoon · 指针与 TASK.md 约定，作者标明未经测试' } },
+          { kind: 'community', url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-20028007', label: { en: 'SebastiaanBoon · pointer Goal and reassessment options, untested', zh: 'SebastiaanBoon · 指针式 Goal 与重新评估选项，未经测试' } },
+          { kind: 'community', url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-20034899', label: { en: 'SebastiaanBoon · pause, continuation, and blocked status, untested', zh: 'SebastiaanBoon · 暂停、续接与 blocked 状态，未经测试' } }
+        ]
+      }
     ]),
     group({ en: 'Task & Direction', zh: '任务与方向' }, [
       demo('tasks', 'task-plan', 'tasks',
