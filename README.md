@@ -25,14 +25,14 @@ The [Topic Map](https://forgottenlab.github.io/demo-gallery/#topic-map) connects
 | --- | --- |
 | Context & Exploration · [Dynamic Context Steering](https://forgottenlab.github.io/demo-gallery/demos/context-steering/) | Reorder research priorities while preserving the original timeline and secondary explorations. |
 | Context & Exploration · [Conversation Relationships](https://forgottenlab.github.io/demo-gallery/demos/conversation-relationships/) | Annotate conceptual relationships, set a separate research order, and check which adjacent priorities have an explicit connection. |
-| Context & Exploration · [Dynamic Intent & Context Management](https://forgottenlab.github.io/demo-gallery/demos/intent-management/) | Reorder priorities, reassess linked tasks, and confirm a new intent version. Execution authorization is tracked separately. |
+| Context & Exploration · [Dynamic Intent & Context Management](https://forgottenlab.github.io/demo-gallery/demos/intent-management/) | Compare a pointer Goal with the approved intent, distinguish runtime from governance, and confirm any revision. |
 | Task & Direction · [Persistent Task Plan](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | Edit and reorder tasks, track progress and verification, inspect evidence, and confirm or reject simulated status suggestions. |
 | Task & Direction · [Conversation Branching](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | Continue, dismiss, or create a simulated branch. Choose which findings to bring back to the main context. |
 | Combined Experience · [Integrated Workspace](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | Use the shared conversation, research, task, and branching examples in one workspace. The intent-management and continuation prototypes have their own pages and state. |
 | Reading & Interaction · [Streaming Response Scroll & Follow](./demos/streaming-scroll/) | Compare following a live reply with reading from the start. Try keyboard paging, temporary pause and resume, four response scenarios, and live scroll measurements. |
 | Long-running Conversation Continuity · [Linked Conversation Continuation](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | At a simulated length limit, start a fresh chat or continue in a linked conversation. Review the handoff, inspect the chain, and trace selected entries to source messages. |
 
-The **Dynamic Intent & Context Management** example preserves the original transcript, evidence, and earlier intent versions. Explore, Balanced, and Execute change the optional Intent Guardian's scripted advice.
+The **Dynamic Intent & Context Management** example keeps one approved intent in the page record. A simulated native Goal points at that version instead of storing a second copy of the objective. The pointer is an unverified workflow convention: it is not claimed to be more reliable than a direct Goal, and a task file is not a Codex authorization mechanism. Official runtime markers (Active, Paused, Blocked, and Complete) stay separate from the prototype’s governance labels. A requested, failed, unconfirmed, or unknown pause leaves the marker Active. Only an explicit confirmation shows Paused. Those results are simulated, not a live Codex session, and conditional-pause reliability is unverified. While a decision is pending, the approved intent, scope, constraints, acceptance criteria, and execution authorization stay put. Findings, evidence, proposals, and activity can still be appended. A proposal tied to an older version cannot replace a newer confirmed intent. The original transcript, evidence, and earlier intent versions remain. Explore, Balanced, and Execute still change only the optional Intent Guardian’s scripted advice. [Figure 5 · Pointer, runtime, and governance](./docs/intent-management/figure-5.png)
 
 The **Linked Conversation Continuation** example offers an original-conversation reference, a structured summary, and a summary with a source index. Index entries point to individual source messages. Deleted and revoked sources have distinct unavailable states. Historical approval is evidence of a past decision. Acting again requires checking the current instruction and actual state.
 
@@ -42,7 +42,7 @@ The **Streaming Response Scroll & Follow** prototype streams local samples at 30
 
 - **ForgottenLab proposals.** The original conversation-management discussion and the persistent task progress issue inform the first topic. [Discussion #64264](https://github.com/openai/codex/discussions/64264) · [Issue #64255](https://github.com/openai/codex/issues/64255)
 - **Related community proposals.** The branching demo references tianlrz's scoped-handoff proposal. For continuity, ForgottenLab contributed the source-indexed continuation comment to another author's issue. Related proposals cover recovery after a hard limit and stable IDs for selective context transfer. [Issue #50606](https://github.com/openai/codex/issues/50606) · [Original Issue #36584](https://github.com/openai/codex/issues/36584) · [ForgottenLab's comment](https://github.com/openai/codex/issues/36584#issuecomment-7254808426) · [Issue #41531](https://github.com/openai/codex/issues/41531) · [Discussion #28865](https://github.com/openai/codex/discussions/28865)
-- **Intent-management design references.** The optional Guardian draws on theyv's Shape & Execute suggestion. Persistent work records, versioned specifications, and human decisions draw on dijarvrella's WorkLedger explanation. [Shape & Execute](https://github.com/theyv/shape-and-execute) · [WorkLedger](https://workledger-ai.com/product) · [WorkLedger reply](https://github.com/openai/codex/discussions/64264#discussioncomment-19997685)
+- **Intent-management design references.** The optional Guardian draws on theyv's Shape & Execute suggestion. Persistent work records, versioned specifications, and human decisions draw on dijarvrella's WorkLedger explanation. The pointer, reassessment choices, and pause distinction draw on suggestions by SebastiaanBoon. Those comments describe untested conventions. They are not an implementation or an endorsement by the commenter or by OpenAI. Runtime names follow the public Goals guide and the goal-tool source. [Shape & Execute](https://github.com/theyv/shape-and-execute) · [WorkLedger](https://workledger-ai.com/product) · [WorkLedger reply](https://github.com/openai/codex/discussions/64264#discussioncomment-19997685) · [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) · [Pointer convention](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [Pause and continuation](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899)
 
 | Figure | Design shown | Source |
 | --- | --- | --- |
@@ -50,6 +50,7 @@ The **Streaming Response Scroll & Follow** prototype streams local samples at 30
 | 2 | Conceptual workspace for tasks, research priorities, explorations, and message actions | [Original discussion](https://github.com/openai/codex/discussions/64264) |
 | 3 | Separation of research priorities and evolving task intent | [SVG](./docs/intent-management/figure-3.svg) · [PNG](./docs/intent-management/figure-3.png) · [Research priority and scope reply](https://github.com/openai/codex/discussions/64264#discussioncomment-19997850) |
 | 4 | Human-guided handling of emerging findings | [SVG](./docs/intent-management/figure-4.svg) · [PNG](./docs/intent-management/figure-4.png) · [Design follow-up](https://github.com/openai/codex/discussions/64264#discussioncomment-19997697) |
+| 5 | Pointer Goal, native runtime state, and prototype governance state | [SVG](./docs/intent-management/figure-5.svg) · [PNG](./docs/intent-management/figure-5.png) · [Pointer convention](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [Pause and continuation](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899) |
 
 ## 🚀 Run locally
 
@@ -68,7 +69,8 @@ Open the stream directly after starting that server. [Local streaming demo](http
 | `index.html`, `assets/gallery.*`, `assets/topic-map.js` | Homepage, catalog rendering, and topic filter |
 | `assets/catalog.js`, `assets/site.*` | Topics, demo metadata, community references, and shared site controls |
 | `demos/<slug>/` | Independent demo entry points |
-| `docs/intent-management/` | Figure 3 and Figure 4 in SVG and PNG |
+| `docs/intent-management/` | Figures 3, 4, and 5 in SVG and PNG |
+| `tests/intent_governance.mjs`, `tests/intent_management.py` | Intent-state checks and the intent-management browser regression |
 | `docs/streaming-scroll/`, `tests/streaming_scroll.py` | Captures from the streaming demo and its browser regression script |
 
 - Register each demo once in its topic in `assets/catalog.js`. Use a unique ID and a stable `demos/<slug>/` path. Topics can use a flat `demos` list or ordered bilingual `groups`. `findDemo` supplies the owning topic for the demo's return link.
@@ -80,9 +82,11 @@ Open the stream directly after starting that server. [Local streaming demo](http
 node --input-type=module -e "import { validateCatalog } from './assets/catalog.js'; validateCatalog()"
 ```
 
-The streaming browser regression uses Python Playwright and an installed Chrome or Edge. It starts a temporary local server at `/demo-gallery/`. Add `--figures docs/streaming-scroll` to regenerate the comparison PNGs.
+The streaming browser regression uses Python Playwright and an installed Chrome or Edge. It starts a temporary local server at `/demo-gallery/`. Add `--figures docs/streaming-scroll` to regenerate the comparison PNGs. The intent checks cover the existing priority, guardian, and revision behavior plus runtime and governance state, pause results, stale proposals, authorization, reset, persistence, both languages, desktop and mobile layout, and keyboard access. Figure 5’s PNG is twice the SVG viewBox, matching Figures 3 and 4.
 
 ```powershell
+node tests/intent_governance.mjs
+python tests/intent_management.py --channel chrome
 python tests/streaming_scroll.py --channel chrome
 ```
 
@@ -90,7 +94,7 @@ python tests/streaming_scroll.py --channel chrome
 
 The demos are browser-based simulations with fictional examples and scripted suggestions. They use no accounts, real conversations, live models, telemetry, or external runtime requests. The continuity demo illustrates historical Git instructions without executing Git. Retrieval cost and performance have not been measured.
 
-Language preference is shared across the site. Relationships, task plan, branching, and the integrated workspace share `demo-gallery:conversation:v1`. The intent and continuation demos use `demo-gallery:intent-management:v1` and `demo-gallery:continuation:v1` respectively. Each reset affects its own demo or shared group. Dynamic Context Steering keeps its state in the current page. The topic filter is temporary.
+Language preference is shared across the site. Relationships, task plan, branching, and the integrated workspace share `demo-gallery:conversation:v1`. The intent and continuation demos use `demo-gallery:intent-management:v2` and `demo-gallery:continuation:v1` respectively. Records saved under `demo-gallery:intent-management:v1` are left in place and are not read. Each reset affects its own demo or shared group. Dynamic Context Steering keeps its state in the current page. The topic filter is temporary.
 
 The streaming demo saves its follow preference under `demo-gallery:streaming-scroll:follow:v1`. Prompts and replies live in the current page. Reset clears the conversation and demo controls while retaining that preference.
 

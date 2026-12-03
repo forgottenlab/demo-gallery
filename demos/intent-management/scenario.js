@@ -19,7 +19,23 @@ export const intents = {
     excluded: pair('Root-cause verification, chart implementation, and live monitoring.', '根因核验、图表实现和上线监控。'),
     constraints: pair('Use fictional samples and display measurement gaps explicitly.', '使用虚构样本，明确显示测量缺口。'),
     acceptance: pair('Provide a chart sketch and rules for flagging incomplete samples without inferring a root cause.', '给出图表草案与不完整样本的标注规则，避免据此推断根因。')
+  },
+  measurement: {
+    goal: pair('Determine whether the reported gap occurs before measurement starts.', '判断所报告的耗时差距是否发生在测量开始之前。'),
+    scope: pair('Compare the matched fixtures and record where the delay sits relative to the start of measurement.', '对比匹配样本，记录延迟相对于测量起点的位置。'),
+    excluded: pair('Monitoring chart design, component-level fixes, and live runs.', '监控图表设计、组件级修复和真实运行。'),
+    constraints: pair('Do not treat the failed initialization attribution as an established cause.', '不要把已经不成立的初始化归因当作已确立的原因。'),
+    acceptance: pair('State whether the matched sample places the delay before measurement, and list what is still unverified.', '说明匹配样本中的延迟是否位于测量开始之前，并列出仍未验证的部分。')
   }
+};
+
+export const separateInvestigation = {
+  id: 'premeasure',
+  name: pair('Separate investigation: delay before measurement', '独立调查：测量开始前的延迟'),
+  body: pair(
+    'The matched sample places the delay before measurement starts. The investigation stays beside the approved intent and does not replace it.',
+    '匹配样本显示延迟发生在测量开始之前。这项调查与已批准意图并列，并不替换它。'
+  )
 };
 
 export const history = [
@@ -93,7 +109,8 @@ export const recommendations = {
 
 export const revisionReasons = {
   investigate: pair('Return the deliverable to verification of the reported regression.', '将交付目标改回核验所报告的回归。'),
-  chart: pair('Change the deliverable to a chart specification for the handoff.', '将交付目标改为用于交接的图表规格。')
+  chart: pair('Change the deliverable to a chart specification for the handoff.', '将交付目标改为用于交接的图表规格。'),
+  measurement: pair('Retarget the work to the pre-measurement delay shown by the matched sample.', '把工作改到匹配样本所显示的测量开始前延迟。')
 };
 
 export const revisionImpact = { timing: 'review', repeat: 'review', attribution: 'review' };

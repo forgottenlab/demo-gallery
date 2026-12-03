@@ -25,14 +25,14 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | --- | --- |
 | 上下文与探索 · [动态上下文引导](https://forgottenlab.github.io/demo-gallery/demos/context-steering/) | 调整研究优先级，保留原始时间线及次要探索。 |
 | 上下文与探索 · [对话关系](https://forgottenlab.github.io/demo-gallery/demos/conversation-relationships/) | 标注概念关联，独立设置研究顺序，并检查顺序中相邻的重点是否已有显式关联。 |
-| 上下文与探索 · [动态意图与上下文管理](https://forgottenlab.github.io/demo-gallery/demos/intent-management/) | 调整优先级、重新评估关联任务，并确认新的意图版本。执行授权单独记录。 |
+| 上下文与探索 · [动态意图与上下文管理](https://forgottenlab.github.io/demo-gallery/demos/intent-management/) | 对照指针式 Goal 与已批准意图，区分运行状态与治理状态，并确认任何修订。 |
 | 任务与方向 · [持久化任务计划](https://forgottenlab.github.io/demo-gallery/demos/task-plan/) | 编辑和排序任务，跟踪进度与核验状态，查看证据，并确认或拒绝模拟状态建议。 |
 | 任务与方向 · [对话分支](https://forgottenlab.github.io/demo-gallery/demos/conversation-branching/) | 选择继续、忽略建议或创建模拟分支，再决定带回主线上下文的发现。 |
 | 综合体验 · [综合工作台](https://forgottenlab.github.io/demo-gallery/demos/conversation/) | 在同一个工作台使用共用的对话、研究、任务与分支示例。意图管理和续接原型有独立页面与状态。 |
 | 阅读与交互 · [流式响应滚动与跟随机制](./demos/streaming-scroll/) | 比较跟随实时回复与从头阅读，体验键盘翻页、暂时暂停与恢复、四种回复场景及滚动诊断。 |
 | 长期对话连续性 · [关联对话续接](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | 达到模拟长度上限后，普通新建聊天或创建关联会话。审核交接内容、查看会话链，并追溯所选条目的来源消息。 |
 
-**动态意图与上下文管理**保留原始对话、证据和早期意图版本。探索优先、均衡及执行优先三种模式影响可选意图守护助手的预设建议。
+**动态意图与上下文管理**在页面记录中只保留一份已批准意图。模拟的原生 Goal 指向该版本，不另存一份目标副本。指针是未经验证的工作流约定：本演示不声称它比直接保存目标的 Goal 更可靠，任务文件也不是 Codex 的授权机制。官方运行标记（Active、Paused、Blocked、Complete）与原型的治理标签分开。已请求、失败、未确认或未知的暂停都让标记保持为 Active。只有明确确认后才显示 Paused。这些结果是模拟，不是正在运行的 Codex 会话；条件暂停是否可靠尚未验证。等待决定时，已批准的意图、范围、约束、验收标准和执行授权保持不变，发现、证据、提案和活动记录仍可追加。绑定较早版本的提案不能替换更新的已确认意图。原始对话、证据和早期意图版本都会保留。探索优先、均衡和执行优先仍然只改变可选意图守护助手的预设建议。[图 5 · 指针、运行状态与治理状态](./docs/intent-management/figure-5.png)
 
 **关联对话续接**提供原始会话引用、结构化摘要、带来源索引的摘要三种方式。索引可定位具体来源消息。来源删除与权限撤销分别呈现不可用状态。历史授权记录的是过去的决定，执行前须核对当前指令和实际状态。
 
@@ -42,7 +42,7 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 
 - **ForgottenLab 自发提案。** 原始对话管理讨论与持久任务进度议题是第一个主题的设计依据。[Discussion #64264](https://github.com/openai/codex/discussions/64264) · [Issue #64255](https://github.com/openai/codex/issues/64255)
 - **相关社区提案。** 分支演示引用 tianlrz 的受控交接提案。关于连续性，ForgottenLab 在另一位作者的议题下提出带来源索引的续接方案。其他相关提案讨论硬性长度上限后的恢复，以及用于选择性迁移的稳定消息标识。[Issue #50606](https://github.com/openai/codex/issues/50606) · [原 Issue #36584](https://github.com/openai/codex/issues/36584) · [ForgottenLab 的评论](https://github.com/openai/codex/issues/36584#issuecomment-7254808426) · [Issue #41531](https://github.com/openai/codex/issues/41531) · [Discussion #28865](https://github.com/openai/codex/discussions/28865)
-- **意图管理设计参考。** 可选意图守护助手参考 theyv 的 Shape & Execute 建议。持久工作记录、规格版本与人工决定参考 dijarvrella 对 WorkLedger 的说明。[Shape & Execute](https://github.com/theyv/shape-and-execute) · [WorkLedger](https://workledger-ai.com/product) · [WorkLedger 回复](https://github.com/openai/codex/discussions/64264#discussioncomment-19997685)
+- **意图管理设计参考。** 可选意图守护助手参考 theyv 的 Shape & Execute 建议。持久工作记录、规格版本与人工决定参考 dijarvrella 对 WorkLedger 的说明。指针、重新评估选项和暂停区分参考 SebastiaanBoon 的建议。这些评论描述的是未经测试的约定，并不表示评论者或 OpenAI 已实现或认可该方案。运行状态的名称遵循公开的 Goal 指南和目标工具源码。[Shape & Execute](https://github.com/theyv/shape-and-execute) · [WorkLedger](https://workledger-ai.com/product) · [WorkLedger 回复](https://github.com/openai/codex/discussions/64264#discussioncomment-19997685) · [在 Codex 中使用 Goal](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) · [指针约定](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [暂停与续接](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899)
 
 | 图示 | 表达的设计 | 来源 |
 | --- | --- | --- |
@@ -50,6 +50,7 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | Figure 2 | 汇集任务、研究重点、探索和消息操作的工作台概念 | [原始讨论](https://github.com/openai/codex/discussions/64264) |
 | Figure 3 | 区分研究优先级与演进中的任务意图 | [SVG](./docs/intent-management/figure-3.svg) · [PNG](./docs/intent-management/figure-3.png) · [研究优先级与范围回复](https://github.com/openai/codex/discussions/64264#discussioncomment-19997850) |
 | Figure 4 | 人工处理研究中新出现的发现 | [SVG](./docs/intent-management/figure-4.svg) · [PNG](./docs/intent-management/figure-4.png) · [设计补充](https://github.com/openai/codex/discussions/64264#discussioncomment-19997697) |
+| Figure 5 | 指针式 Goal、原生运行状态与原型治理状态 | [SVG](./docs/intent-management/figure-5.svg) · [PNG](./docs/intent-management/figure-5.png) · [指针约定](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [暂停与续接](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899) |
 
 ## 🚀 本地运行
 
@@ -68,7 +69,8 @@ python -m http.server 8000 --bind 127.0.0.1
 | `index.html`、`assets/gallery.*`、`assets/topic-map.js` | 首页、目录渲染和主题筛选 |
 | `assets/catalog.js`、`assets/site.*` | 主题、演示信息、社区引用及共享站点控件 |
 | `demos/<slug>/` | 每个演示的独立入口 |
-| `docs/intent-management/` | Figure 3 和 Figure 4 的 SVG 与 PNG |
+| `docs/intent-management/` | Figure 3、4、5 的 SVG 与 PNG |
+| `tests/intent_governance.mjs`、`tests/intent_management.py` | 意图状态检查，以及意图管理演示的浏览器回归 |
 | `docs/streaming-scroll/`、`tests/streaming_scroll.py` | 流式演示实录图与浏览器回归脚本 |
 
 - 在 `assets/catalog.js` 所属主题下登记演示一次，使用唯一 ID 和稳定的 `demos/<slug>/` 路径。主题可使用平铺的 `demos` 或有序的双语 `groups`。`findDemo` 为演示返回链接提供所属主题。
@@ -80,9 +82,11 @@ python -m http.server 8000 --bind 127.0.0.1
 node --input-type=module -e "import { validateCatalog } from './assets/catalog.js'; validateCatalog()"
 ```
 
-流式演示的浏览器回归需要 Python Playwright 和已安装的 Chrome 或 Edge。脚本临时启动本地服务，并按 `/demo-gallery/` 子路径测试。追加 `--figures docs/streaming-scroll` 可重新生成两张对比 PNG。
+流式演示的浏览器回归需要 Python Playwright 和已安装的 Chrome 或 Edge。脚本临时启动本地服务，并按 `/demo-gallery/` 子路径测试。追加 `--figures docs/streaming-scroll` 可重新生成两张对比 PNG。意图检查覆盖原有的优先级、守护助手和修订行为，以及运行状态与治理状态、暂停结果、过期提案、执行授权、重置、持久化、两种语言、桌面与移动布局和键盘访问。Figure 5 的 PNG 是 SVG 视口的两倍，与 Figure 3、Figure 4 相同。
 
 ```powershell
+node tests/intent_governance.mjs
+python tests/intent_management.py --channel chrome
 python tests/streaming_scroll.py --channel chrome
 ```
 
@@ -90,7 +94,7 @@ python tests/streaming_scroll.py --channel chrome
 
 演示使用虚构示例和预设建议，在浏览器中模拟操作，不使用账号、真实对话、在线模型、遥测或外部运行时请求。续接演示展示历史 Git 指令的含义，无实际 Git 操作。尚未测量检索的成本与性能。
 
-语言偏好全站共享。对话关系、任务计划、分支和综合工作台共用 `demo-gallery:conversation:v1`。意图与续接演示分别使用 `demo-gallery:intent-management:v1` 和 `demo-gallery:continuation:v1`。重置仅影响各自的演示或共用状态的演示组。动态上下文引导的状态保留在当前页面。主题筛选是临时状态。
+语言偏好全站共享。对话关系、任务计划、分支和综合工作台共用 `demo-gallery:conversation:v1`。意图与续接演示分别使用 `demo-gallery:intent-management:v2` 和 `demo-gallery:continuation:v1`。`demo-gallery:intent-management:v1` 的旧记录会留在浏览器中，但不再读取。重置仅影响各自的演示或共用状态的演示组。动态上下文引导的状态保留在当前页面。主题筛选是临时状态。
 
 流式演示使用 `demo-gallery:streaming-scroll:follow:v1` 保存跟随偏好。提示词和回复保留在当前页面。重置清空对话和演示控件，保留跟随偏好。
 

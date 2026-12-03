@@ -1,5 +1,6 @@
-import { authorization, branchFindings, findings, history, intents, revisionReasons, tasks, topics } from './scenario.js';
-import { active, getFinding, modes, priorityPool, recommendation } from './state.js';
+import { findDemo } from '../../assets/catalog.js';
+import { authorization, branchFindings, findings, history, intents, revisionReasons, separateInvestigation, tasks, topics } from './scenario.js';
+import { active, getFinding, governance, modes, priorityPool, recommendation, revisionTarget } from './state.js';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
@@ -16,8 +17,8 @@ const modeHelp = { explore: 'exploreHelp', balanced: 'balancedHelp', execute: 'e
 const tag = (label, extra = '') => `<span class="pill ${extra}">${label}</span>`;
 const impactLabel = status => status === 'review' ? 'reviewImpact' : status || 'unaffected';
 
-function button(action, id, label, { primary, detail, pressed, disabled, name } = {}) {
-  return `<button type="button" data-action="${action}" data-id="${escape(id)}"
+function button(action, id, label, { primary, detail, pressed, disabled, name, control } = {}) {
+  return `<button type="button"${control ? ` id="${control}"` : ''} data-action="${action}" data-id="${escape(id)}"
     ${detail ? `data-detail="${escape(detail)}"` : ''} ${primary ? 'class="primary"' : ''}
     ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${disabled ? 'disabled' : ''}
     ${name ? `aria-label="${escape(name)}" title="${escape(name)}"` : ''}>${escape(label)}</button>`;
@@ -35,12 +36,15 @@ function intentFields(ctx, intent, keys = fields) {
 function intentPanel(ctx) {
   const { state, t, read } = ctx;
   const item = active(state);
+  const locked = state.proposal?.status === 'open';
   return `<section class="panel intent-stack" aria-labelledby="active-title">
-    <div class="intent-heading"><h2 id="active-title">${t('active')}</h2><span class="pill" id="active-version">v${item.number}</span></div>
-    <p class="intent-goal" id="active-goal">${read(intents[item.intent].goal)}</p>
+    <div class="intent-heading"><h2 id="active-title">${t('active')}</h2><span class="pill" id="active-version" data-origin="${item.origin}">v${item.number}</span></div>
+    <p class="intent-goal" id="active-goal" data-intent="${item.intent}">${read(intents[item.intent].goal)}</p>
+    <p class="small"><a href="#pointer-goal">${t('pointerLink')}</a></p>
+    ${locked ? `<p id="approved-lock" class="small">${t('approvedLock')}</p>` : ''}
     ${disclosure('intent-details', t('intentDetails'), intentFields(ctx, item.intent, fields.slice(1)))}
     <div class="intent-permission"><h3>${t('authorization')}</h3><p class="small muted" id="execution-authorization">${read(authorization)}</p></div>
-    <div class="actions">${button('prepare', '', t('prepare'), { primary: true })}</div>
+    <div class="actions">${button('prepare', '', t('prepare'), { primary: true, disabled: Boolean(state.archived) })}</div>
   </section>`;
 }
 
@@ -205,19 +209,156 @@ function logPanel(ctx) {
     const label = version.number === active(state).number ? t('current') : t('superseded');
     const reason = version.reason ? escape(version.reason) : version.number === 1 ? t('initial') : read(revisionReasons[version.intent]);
     return disclosure('revision-' + version.number, `v${version.number} · ${label} · ${read(intents[version.intent].goal)}`,
-      `<p class="small muted">${t('confirmed')} · ${t('reason')}: ${reason}</p>
+      `${version.origin === 'approved' ? `<p class="small" data-revision-record="${version.number}">${t('govRevision')}</p>` : ''}
+      <p class="small muted">${t('confirmed')} · ${t('reason')}: ${reason}</p>
       <p class="small muted">${t('linkedEvidence')} · ${title(ctx, version.evidence)}</p>
       ${previous ? comparison(ctx, previous, version.intent) : intentFields(ctx, version.intent, fields.slice(1))}`, 'intent-revision');
   }).join('');
+  const decisionLabel = { keep: 'chooseKeep', feasibility: 'chooseFeasibility', investigate: 'chooseInvestigate', revise: 'chooseRevise', archive: 'chooseArchive' };
+  const decisions = state.decisions.length ? `<ol class="intent-list" id="governance-decisions">${state.decisions.slice().reverse().map(item =>
+    `<li data-decision="${item.decision}" data-from="${item.from}" data-result="${item.resultVersion}"><time datetime="${item.time}">${clock.format(new Date(item.time))}</time>
+    <strong>${t(decisionLabel[item.decision])}</strong> · ${title(ctx, item.evidence)} · v${item.from} → v${item.resultVersion}</li>`).join('')}</ol>`
+    : `<p class="muted small">${t('noDecisions')}</p>`;
   return `<section class="panel intent-stack intent-records">
     ${disclosure('activity-log', t('activity'), log)}
+    ${disclosure('governance-log', t('decisionLog'), decisions)}
     ${disclosure('revision-history', t('revisions'), versions)}
   </section>`;
 }
 
-function comparison(ctx, before, after) {
-  return `<div class="intent-compare"><section><h3>${ctx.t('prior')} · v${before.number}</h3>${intentFields(ctx, before.intent)}</section>
-    <section><h3>${ctx.t('proposed')} · v${before.number + 1}</h3>${intentFields(ctx, after)}</section></div>`;
+function comparison(ctx, before, after, mark = false) {
+  return `<div class="intent-compare"><section ${mark ? 'id="revision-current"' : ''}><h3>${ctx.t('prior')} · v${before.number}</h3>${intentFields(ctx, before.intent)}</section>
+    <section ${mark ? 'id="revision-proposed"' : ''}><h3>${ctx.t('proposed')} · v${before.number + 1}</h3>${intentFields(ctx, after)}</section></div>`;
+}
+
+const liveGovernance = ['confirmed', 'reassessment', 'pauseRequested', 'awaiting', 'archived'];
+const govKey = { confirmed: 'govConfirmed', reassessment: 'govReassessment', pauseRequested: 'govPauseRequested', awaiting: 'govAwaiting', archived: 'govArchived', revisionApproved: 'govRevision' };
+const runtimeKey = { active: 'runtimeActive', paused: 'runtimePaused', blocked: 'runtimeBlocked', complete: 'runtimeComplete' };
+const pauseBannerKey = {
+  none: 'pauseNoneBanner', requested: 'pauseRequestedBanner', unconfirmed: 'pauseUnconfirmedBanner',
+  failed: 'pauseFailedBanner', unknown: 'pauseUnknownBanner', confirmed: 'pauseConfirmedBanner'
+};
+
+function governancePanel(ctx) {
+  const { state, t, read } = ctx;
+  const item = active(state);
+  const proposal = state.proposal;
+  const open = proposal?.status === 'open';
+  const stale = proposal?.status === 'stale';
+  const live = governance(state);
+  const drifted = state.pointerDrift;
+  const pointer = drifted ? t('pointerDrifted') : t('pointerObjective').replaceAll('{version}', String(item.number));
+  const pause = proposal?.pause ?? 'none';
+  const canRequest = open && pause !== 'confirmed' && pause !== 'requested';
+  const canResult = open && ['requested', 'unconfirmed', 'failed', 'unknown'].includes(pause);
+  const canResume = state.pauseLatch && !open && !state.archived;
+  const bannerKey = state.archived ? 'archiveNote'
+    : proposal ? pauseBannerKey[pause]
+    : state.runtime === 'paused' ? 'pauseLatched' : 'pauseIdle';
+  const target = open ? revisionTarget(item.intent, proposal.evidence, true) : '';
+  const evidence = open ? getFinding(proposal.evidence) : null;
+  const sources = findDemo('intent-management').demo.relatedReferences ?? [];
+  const runtimeOptions = ['active', 'paused', 'blocked', 'complete'];
+  return `<section class="panel intent-stack intent-governance" aria-labelledby="governance-title">
+    <div class="intent-heading"><h2 id="governance-title">${t('governanceTitle')}</h2>${tag(t('simulated'))}</div>
+    <p class="small muted">${t('governanceIntro')}</p>
+    <div class="intent-gov-grid">
+      <section class="intent-subcard intent-pointer" aria-labelledby="pointer-title">
+        <div class="intent-heading"><h3 id="pointer-title">${t('pointerTitle')}</h3>${tag(t('convention'))}</div>
+        <p class="small muted">${t('pointerHelp')}</p>
+        <p id="pointer-goal" data-drift="${drifted}">${pointer}</p>
+        <p class="small"><span class="muted">${t('pointerAddresses')}</span> <a href="#active-goal">${t('active')} · v${item.number}</a></p>
+        <p id="pointer-target" data-intent="${item.intent}" data-version="${item.number}">${read(intents[item.intent].goal)}</p>
+        ${drifted ? `<p id="pointer-drift" class="intent-alert">${t('pointerDriftNote')}</p>` : `<p class="small muted" id="pointer-aligned">${t('pointerAligned')}</p>`}
+        <p class="small muted">${t('pointerLimits')}</p>
+        <div class="actions">
+          ${button('drift', '', t('simulateDrift'), { control: 'simulate-drift', disabled: drifted || Boolean(state.archived) })}
+          ${button('align', '', t('clearDrift'), { control: 'clear-drift', disabled: !drifted || Boolean(state.archived) })}
+        </div>
+      </section>
+      <section class="intent-subcard" aria-labelledby="runtime-title">
+        <h3 id="runtime-title">${t('runtimeTitle')}</h3>
+        <p class="small muted">${t('runtimeHelp')}</p>
+        <p id="runtime-state" class="intent-runtime" data-runtime="${state.runtime}">${t(runtimeKey[state.runtime])}</p>
+        <ul class="intent-legend" id="runtime-legend">${runtimeOptions.map(id =>
+          `<li data-runtime-option="${id}" ${id === state.runtime ? 'aria-current="true"' : ''}><strong>${t(runtimeKey[id])}</strong> · ${t(runtimeKey[id] + 'Help')}</li>`).join('')}</ul>
+        <p class="small muted">${t('runtimeExtra')}</p>
+        ${canResume ? `<div class="actions">${button('resume', '', t('resumeRuntime'), { control: 'resume-runtime' })}</div><p class="small muted">${t('resumeHelp')}</p>` : ''}
+      </section>
+      <section class="intent-subcard" aria-labelledby="gov-state-title">
+        <h3 id="gov-state-title">${t('govTitle')}</h3>
+        <p class="small muted">${t('govHelp')}</p>
+        <p id="governance-state" data-governance="${live}">${t(govKey[live])}</p>
+        <ul class="intent-legend" id="governance-legend">${liveGovernance.map(id =>
+          `<li data-governance-option="${id}" ${live === id ? 'aria-current="true"' : ''}>${t(govKey[id])}</li>`).join('')}</ul>
+        <p id="revision-record" data-recorded="${item.origin === 'approved'}"><strong>${t('govRevision')}</strong> · ${t(item.origin === 'approved' ? 'revisionRecorded' : 'revisionNotRecorded')}</p>
+      </section>
+    </div>
+    <section class="intent-stack" aria-labelledby="pause-flow-title">
+      <h3 id="pause-flow-title">${t('pauseFlowTitle')}</h3>
+      <ol class="intent-steps" id="pause-steps">
+        <li data-step="assumption">${t('stepAssumption')}</li>
+        <li data-step="reassess">${t('stepReassess')}</li>
+        <li data-step="request">${t('stepRequest')}</li>
+        <li data-step="result">${t('stepResult')}</li>
+        <li data-step="confirmed">${t('stepConfirmed')}</li>
+        <li data-step="choice">${t('stepChoice')}</li>
+      </ol>
+      ${disclosure('governance-boundaries', t('boundariesTitle'), `<p>${t('boundaries')}</p>`)}
+      <div class="actions">
+        ${button('propose', 'counter', t('proposeReassess'), { control: 'propose-reassessment', disabled: Boolean(state.archived || proposal) })}
+      </div>
+      <h3 id="pause-result-label">${t('pauseResults')}</h3>
+      <div class="actions" role="group" aria-labelledby="pause-result-label">
+        ${button('pause', '', t('requestPause'), { detail: 'requested', control: 'pause-request', disabled: !canRequest })}
+        ${button('pause', '', t('recordUnconfirmed'), { detail: 'unconfirmed', control: 'pause-unconfirmed', disabled: !canResult || pause === 'unconfirmed' })}
+        ${button('pause', '', t('recordFailed'), { detail: 'failed', control: 'pause-failed', disabled: !canResult || pause === 'failed' })}
+        ${button('pause', '', t('recordUnknown'), { detail: 'unknown', control: 'pause-unknown', disabled: !canResult || pause === 'unknown' })}
+        ${button('pause', '', t('confirmPause'), { detail: 'confirmed', control: 'pause-confirmed', disabled: !canResult })}
+      </div>
+      <p id="pause-result" class="intent-pause-banner" data-pause="${state.archived ? 'archived' : pause}" data-runtime-paused="${state.runtime === 'paused'}">${t(bannerKey)}</p>
+      ${state.archived ? `<p id="archive-note" class="small">${t('archiveNote')}</p>` : ''}
+    </section>
+    <section class="intent-stack" id="governance-decision" aria-labelledby="decision-title">
+      <h3 id="decision-title">${t('decisionTitle')}</h3>
+      <p class="small muted">${t('decisionHelp')}</p>
+      ${open ? `<div id="revision-preview">
+        <h3>${t('previewTitle')}</h3>
+        <div class="intent-compare">
+          <section><h3>${t('prior')}</h3><p id="preview-current">${read(intents[item.intent].goal)}</p></section>
+          <section><h3>${t('proposed')}</h3><p id="preview-proposed" data-intent="${target}">${read(intents[target].goal)}</p>
+            <p class="small muted">${t('notApproved')}</p></section>
+        </div>
+        <h3>${t('evidence')}</h3>
+        <p id="preview-evidence">${read(evidence.body)}</p>
+        <p class="small muted">${t('source')} · ${read(evidence.source)}</p>
+      </div>` : ''}
+      ${stale ? `<p id="stale-proposal" class="intent-alert">${t('staleProposal')}</p>
+        <div class="actions">${button('dismissProposal', '', t('dismissStale'), { control: 'dismiss-proposal' })}</div>` : ''}
+      <div class="actions" role="group" aria-labelledby="decision-title">
+        ${button('decide', '', t('chooseKeep'), { detail: 'keep', control: 'decide-keep', disabled: !open })}
+        ${button('decide', '', t('chooseFeasibility'), { detail: 'feasibility', control: 'decide-feasibility', disabled: !open })}
+        ${button('decide', '', t('chooseInvestigate'), { detail: 'investigate', control: 'decide-investigate', disabled: !open })}
+        ${button('decide', '', t('chooseRevise'), { detail: 'revise', control: 'decide-revise', disabled: !open })}
+        ${button('decide', '', t('chooseArchive'), { detail: 'archive', control: 'decide-archive', disabled: !open })}
+      </div>
+    </section>
+    ${state.investigations.length ? `<section class="intent-stack" id="investigation-list" aria-labelledby="investigation-title">
+      <h3 id="investigation-title">${t('investigationTitle')}</h3>
+      <p class="small muted">${t('investigationHelp')}</p>
+      <ul class="intent-list">${state.investigations.map(entry => `<li data-investigation="${entry.id}">
+        <strong>${read(separateInvestigation.name)}</strong>
+        <p>${read(separateInvestigation.body)}</p>
+        <p class="small muted">${t('linkedEvidence')} · ${title(ctx, entry.evidence)} · v${entry.from}</p>
+      </li>`).join('')}</ul>
+    </section>` : ''}
+    <section class="intent-sources" aria-labelledby="sources-title">
+      <h3 id="sources-title">${t('sources')}</h3>
+      <p class="small muted">${t('sourcesNote')}</p>
+      <ul>${sources.map(source => `<li><span class="pill">${t(source.kind === 'official' ? 'officialSource' : 'communitySource')}</span>
+        <a href="${escape(source.url)}">${read(source.label)}</a></li>`).join('')}</ul>
+    </section>
+  </section>`;
 }
 
 export function context(state, labels, locale) {
@@ -225,7 +366,8 @@ export function context(state, labels, locale) {
 }
 
 export function renderApp(ctx, warning) {
-  return `<div class="intent-grid intent-top">${intentPanel(ctx)}${guardianPanel(ctx)}</div>
+  return `${governancePanel(ctx)}
+    <div class="intent-grid intent-top">${intentPanel(ctx)}${guardianPanel(ctx)}</div>
     <div class="intent-grid intent-lower">${prioritiesPanel(ctx)}${findingsPanel(ctx)}
     ${ctx.state.branch ? `<div class="intent-branch-slot">${branchPanel(ctx)}</div>` : ''}</div>
     ${logPanel(ctx)}
@@ -237,9 +379,9 @@ export function revisionDialog(ctx, draft) {
   const { t, state, read } = ctx;
   const before = state.versions.find(item => item.number === draft.from);
   return `<form class="intent-stack" id="revision-form">
-    <h2 id="dialog-title" tabindex="-1" autofocus>${t('compare')}</h2>${comparison(ctx, before, draft.target)}
+    <h2 id="dialog-title" tabindex="-1" autofocus>${t('compare')}</h2>${comparison(ctx, before, draft.target, true)}
     <div><p><strong>${t('reason')}</strong> · ${read(revisionReasons[draft.target])}</p>
-    <p class="small muted">${t('linkedEvidence')} · ${title(ctx, draft.evidence)} · ${read(getFinding(draft.evidence).source)}</p></div>
+    <p id="revision-evidence"><strong>${t('evidence')}</strong> · ${title(ctx, draft.evidence)} · ${read(getFinding(draft.evidence).source)}</p></div>
     <label for="revision-reason">${t('reasonHelp')}<input id="revision-reason" name="reason" maxlength="300"></label>
     <p class="small muted">${t('revisionHelp')} ${t('unchangedAuthorization')}</p>
     <p class="small intent-alert" id="dialog-error" role="alert" hidden></p>

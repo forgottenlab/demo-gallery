@@ -61,7 +61,8 @@ function currentStorage() {
 }
 
 function dispatch(event, focus, fallback = 'finding-select') {
-  const checkedState = ['accept', 'dismiss'].includes(event.type) ? currentStorage() : state;
+  const checkedState = ['accept', 'dismiss', 'propose', 'pause', 'decide', 'resume', 'dismissProposal', 'drift', 'align'].includes(event.type)
+    ? currentStorage() : state;
   const result = change(checkedState, event);
   if (result.state !== checkedState && (event.type !== 'handle' || !result.draft)) {
     state = result.state;
