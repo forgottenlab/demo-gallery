@@ -105,7 +105,7 @@ export function findDemo(id) {
 }
 
 export function validateCatalog(catalogTopics = topics, relationships = topicRelationships) {
-  const ids = new Set(['topic-map', 'demos', 'topics', 'show-all-topics', 'site-header', 'lang']);
+  const ids = new Set(['topic-map', 'demos', 'topics', 'site-header', 'lang']);
   const topicIds = new Set();
   const demoIds = new Set();
   const paths = new Set();

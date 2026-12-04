@@ -7,7 +7,7 @@ const chrome = {
     pageTitle: 'Demo Gallery · Technical demos',
     gallery: 'Gallery', skip: 'Skip to demos', title: 'Demo Gallery',
     intro: 'Browse interactive technical demos by topic.',
-    topicMap: 'Topic Map', showAllTopics: 'Show all topics', independentTopic: 'Independent research topic.', independentTopics: 'Independent research topics.',
+    topicMap: 'Topic Map', independentTopic: 'Independent research topic.', independentTopics: 'Independent research topics.',
     references: 'Related GitHub Contributions', project: 'Project discussion', contribution: 'Project issue', comment: 'My comment on a community proposal', community: 'Community proposal',
     discussion: 'Discussion', issue: 'Issue', pullRequest: 'Pull Request'
   },
@@ -15,7 +15,7 @@ const chrome = {
     pageTitle: '演示目录 · 技术演示',
     gallery: '演示目录', skip: '跳到演示目录', title: '演示目录',
     intro: '按主题浏览交互式技术演示。',
-    topicMap: '研究主题关系图', showAllTopics: '显示全部主题', independentTopic: '独立研究主题。', independentTopics: '各主题独立研究。',
+    topicMap: '研究主题关系图', independentTopic: '独立研究主题。', independentTopics: '各主题独立研究。',
     references: '相关 GitHub 贡献', project: '项目讨论', contribution: '项目议题', comment: '我在社区提案中的评论', community: '社区提案',
     discussion: '讨论', issue: '议题', pullRequest: '拉取请求'
   }
@@ -70,7 +70,6 @@ function renderTopic(topic, locale) {
 mountHeader('./', true);
 const map = document.getElementById('topic-map');
 const catalog = document.getElementById('topics');
-const showAll = document.getElementById('show-all-topics');
 let selectedTopic;
 const topicMap = mountTopicMap(map, topics, topicRelationships, id => {
   const next = selectedTopic === id ? undefined : id;
@@ -89,7 +88,6 @@ function applyTopicFilter(id) {
   selectedTopic = id;
   for (const section of catalog.children) section.hidden = Boolean(id && section.id !== id);
   topicMap.setSelection(id);
-  showAll.hidden = !id;
 }
 
 function revealAnchoredTopic() {
@@ -100,11 +98,6 @@ function revealAnchoredTopic() {
   }
 }
 
-showAll.addEventListener('click', () => {
-  const control = map.open ? map.querySelector('[aria-pressed="true"]') : map.querySelector('summary');
-  control?.focus({ preventScroll: true });
-  applyTopicFilter();
-});
 window.addEventListener('hashchange', revealAnchoredTopic);
 window.addEventListener('pageshow', revealAnchoredTopic);
 
