@@ -1,8 +1,8 @@
-# Demo Gallery
+<h1 align="center">Demo Gallery</h1>
 
-[English](./README.md) | [简体中文](./README.zh-CN.md)
+<p align="center">A collection of independent interactive technical concepts, research prototypes, and open-source community contributions.</p>
 
-A collection of independent interactive technical concepts, research prototypes, and open-source community contributions.
+<p align="center">🌐 <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 [Open Demo Gallery](https://forgottenlab.github.io/demo-gallery/)
 

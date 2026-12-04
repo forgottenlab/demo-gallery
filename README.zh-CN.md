@@ -1,8 +1,8 @@
-# Demo Gallery 演示目录
+<h1 align="center">Demo Gallery 演示目录</h1>
 
-[English](./README.md) | [简体中文](./README.zh-CN.md)
+<p align="center">汇集独立的交互式技术概念、研究原型与开源社区贡献。</p>
 
-汇集独立的交互式技术概念、研究原型与开源社区贡献。
+<p align="center">🌐 <a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 [打开演示目录](https://forgottenlab.github.io/demo-gallery/)
 
