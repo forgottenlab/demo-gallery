@@ -16,7 +16,6 @@
 .topic-map-nodes button.is-related { border-color: #75ad92; color: var(--mint); }
 .topic-map-nodes small { color: var(--muted); font-size: .78rem; font-weight: 400; }
 .topic-map-description { font-size: .88rem; }
-#show-all-topics { display: flex; margin: .5rem 0 0 auto; color: var(--mint); }
 #topics { display: grid; gap: 2rem; padding-bottom: 3rem; }
 .topic { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .topic-main, .topic-references { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }

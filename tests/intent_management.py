@@ -220,7 +220,12 @@ def languages(page, root):
     expect(page.locator("#sources-title")).to_have_text("资料来源")
     page.locator("#lang").click()
     expect(page.locator("html")).to_have_attribute("lang", "en")
-    expect(page.locator("#governance-title")).to_contain_text("Native-first")
+    expect(page.locator("#governance-title")).to_contain_text("Pointer, runtime, and governance")
+    boundaries = page.locator("#governance-boundaries")
+    expect(boundaries).to_contain_text("not claimed to be more reliable", use_inner_text=False)
+    expect(boundaries).to_contain_text("not a Codex authorization mechanism", use_inner_text=False)
+    expect(boundaries).to_contain_text("must not display runtime as stopped", use_inner_text=False)
+    expect(boundaries).to_contain_text("not observed Codex behavior", use_inner_text=False)
     expect(page.locator("#pause-result")).to_contain_text("stays Active")
 
 

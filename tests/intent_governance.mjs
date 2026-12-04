@@ -42,6 +42,12 @@ assert(en.pauseConfirmedBanner.includes('Paused') && en.pauseConfirmedBanner.inc
 assert(en.pointerObjective.includes('v{version}') && !en.pointerObjective.includes(intents.investigate.goal.en), 'pointer is not a second objective');
 assert(en.sourcesNote.includes('do not mean') && zh.sourcesNote.includes('并不表示'), 'sources are not an endorsement');
 assert(en.boundaries.includes('unverified') && zh.boundaries.includes('尚未验证'), 'conditional pause stays unverified');
+assert(en.boundaries.includes('not observed Codex behavior') && zh.boundaries.includes('不是实测到的 Codex 行为'), 'simulation is not observed Codex behavior');
+assert(en.boundaries.includes('must not display runtime as stopped') && zh.boundaries.includes('不得把运行状态显示为已停止'), 'unconfirmed pause stays active');
+assert(en.pointerLimits.includes('unverified workflow convention') && en.pointerLimits.includes('not claimed to be more reliable than a direct Goal'), 'pointer is an unverified convention');
+assert(en.pointerLimits.includes('not a Codex authorization mechanism') && zh.pointerLimits.includes('不是 Codex 的授权机制'), 'task file is not authorization');
+assert(zh.pointerLimits.includes('不声称它比直接保存目标的 Goal 更可靠'), 'Chinese pointer limit stays accurate');
+assert(!en.governanceTitle.includes('Native-first') && en.governanceIntro.length < 160, 'primer stays short');
 
 const readme = {
   en: readFileSync(new URL('../README.md', import.meta.url), 'utf8'),
@@ -52,6 +58,11 @@ for (const text of Object.values(readme)) {
     assert(text.includes(needle), `docs missing ${needle}`);
   }
 }
+assert(!readme.en.includes('Show all topics') && !readme.zh.includes('显示全部主题'), 'show-all control is undocumented');
+assert(readme.en.includes('Select that same node again') && readme.zh.includes('再点同一节点'), 'topic map clears by selecting again');
+assert(readme.en.includes('not claimed to be more reliable than a direct Goal') && readme.zh.includes('不声称它比直接保存目标的 Goal 更可靠'), 'readme keeps the pointer limit');
+assert(readme.en.includes('not a Codex authorization mechanism') && readme.zh.includes('不是 Codex 的授权机制'), 'readme keeps the task-file limit');
+assert(readme.en.includes('not observed Codex behavior') && readme.zh.includes('不是实测到的 Codex 行为'), 'readme keeps the simulation limit');
 
 const started = initialState();
 assert(governance(started) === 'confirmed' && started.runtime === 'active' && goal(started) === 'investigate', 'initial layers');
@@ -179,6 +190,13 @@ const figure = readFileSync(new URL('../docs/intent-management/figure-5.svg', im
 const [, width, height] = figure.match(/viewBox="0 0 (\d+) (\d+)"/);
 const png = readFileSync(new URL('../docs/intent-management/figure-5.png', import.meta.url));
 assert(png.readUInt32BE(16) === Number(width) * 2 && png.readUInt32BE(20) === Number(height) * 2, 'figure 5 PNG is 2x the SVG');
+assert(figure.includes('Browser simulation. This is a convention, not a runtime guarantee.'), 'figure caption stays short');
+for (const beat of ['Only a pointer', 'not a second copy', 'One approved record', 'Failed assumption', 'Reassessment proposed', 'Pause requested', 'Unconfirmed, failed, or unknown', 'Never shown as stopped', 'Confirmed pause', 'Keep the objective', 'Reassess feasibility', 'Separate investigation', 'Approve a revision', 'Archive']) {
+  assert(figure.includes(beat), `figure 5 missing ${beat}`);
+}
+for (const retired of ['budget-limited', 'Blocked', 'Complete', 'not a Codex experiment', 'not claimed to be more reliable', 'task file']) {
+  assert(!figure.includes(retired), `figure 5 still reads like a glossary: ${retired}`);
+}
 for (const name of ['figure-3.svg', 'figure-3.png', 'figure-4.svg', 'figure-4.png']) {
   readFileSync(new URL(`../docs/intent-management/${name}`, import.meta.url));
 }

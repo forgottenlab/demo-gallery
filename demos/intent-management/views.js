@@ -270,7 +270,6 @@ function governancePanel(ctx) {
         <p class="small"><span class="muted">${t('pointerAddresses')}</span> <a href="#active-goal">${t('active')} · v${item.number}</a></p>
         <p id="pointer-target" data-intent="${item.intent}" data-version="${item.number}">${read(intents[item.intent].goal)}</p>
         ${drifted ? `<p id="pointer-drift" class="intent-alert">${t('pointerDriftNote')}</p>` : `<p class="small muted" id="pointer-aligned">${t('pointerAligned')}</p>`}
-        <p class="small muted">${t('pointerLimits')}</p>
         <div class="actions">
           ${button('drift', '', t('simulateDrift'), { control: 'simulate-drift', disabled: drifted || Boolean(state.archived) })}
           ${button('align', '', t('clearDrift'), { control: 'clear-drift', disabled: !drifted || Boolean(state.archived) })}
@@ -282,7 +281,6 @@ function governancePanel(ctx) {
         <p id="runtime-state" class="intent-runtime" data-runtime="${state.runtime}">${t(runtimeKey[state.runtime])}</p>
         <ul class="intent-legend" id="runtime-legend">${runtimeOptions.map(id =>
           `<li data-runtime-option="${id}" ${id === state.runtime ? 'aria-current="true"' : ''}><strong>${t(runtimeKey[id])}</strong> · ${t(runtimeKey[id] + 'Help')}</li>`).join('')}</ul>
-        <p class="small muted">${t('runtimeExtra')}</p>
         ${canResume ? `<div class="actions">${button('resume', '', t('resumeRuntime'), { control: 'resume-runtime' })}</div><p class="small muted">${t('resumeHelp')}</p>` : ''}
       </section>
       <section class="intent-subcard" aria-labelledby="gov-state-title">
@@ -304,7 +302,7 @@ function governancePanel(ctx) {
         <li data-step="confirmed">${t('stepConfirmed')}</li>
         <li data-step="choice">${t('stepChoice')}</li>
       </ol>
-      ${disclosure('governance-boundaries', t('boundariesTitle'), `<p>${t('boundaries')}</p>`)}
+      ${disclosure('governance-boundaries', t('boundariesTitle'), `<p>${t('pointerLimits')}</p><p>${t('boundaries')}</p><p>${t('runtimeExtra')}</p>`)}
       <div class="actions">
         ${button('propose', 'counter', t('proposeReassess'), { control: 'propose-reassessment', disabled: Boolean(state.archived || proposal) })}
       </div>

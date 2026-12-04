@@ -17,7 +17,7 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | [人工引导式对话管理](https://forgottenlab.github.io/demo-gallery/#human-guided-conversation-management) | 用户怎样在一段长期对话中引导研究、任务和支线探索？ |
 | [长期对话连续性](https://forgottenlab.github.io/demo-gallery/#long-running-conversation-continuity) | 对话达到长度上限后，怎样通过结构化交接和可追溯的证据，在关联会话中恢复工作？ |
 
-[研究主题关系图](https://forgottenlab.github.io/demo-gallery/#topic-map)以无向连线展示两个主题共享的上下文管理、持久化任务状态与可追溯证据等设计思想。技术依赖、执行顺序、系统集成与官方认可均需要独立依据。选择节点可筛选主题目录及其社区引用，再点同一节点或点击 **显示全部主题** 可清除筛选。折叠关系图后仍可浏览目录。
+[研究主题关系图](https://forgottenlab.github.io/demo-gallery/#topic-map)以无向连线展示两个主题共享的上下文管理、持久化任务状态与可追溯证据等设计思想。技术依赖、执行顺序、系统集成与官方认可均需要独立依据。选择节点可筛选主题目录及其社区引用，再点同一节点可清除筛选，两个主题会重新一起出现。折叠关系图后仍可浏览目录。
 
 ## 🧪 交互演示
 
@@ -32,7 +32,7 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | 阅读与交互 · [流式响应滚动与跟随机制](./demos/streaming-scroll/) | 比较跟随实时回复与从头阅读，体验键盘翻页、暂时暂停与恢复、四种回复场景及滚动诊断。 |
 | 长期对话连续性 · [关联对话续接](https://forgottenlab.github.io/demo-gallery/demos/conversation-continuation/) | 达到模拟长度上限后，普通新建聊天或创建关联会话。审核交接内容、查看会话链，并追溯所选条目的来源消息。 |
 
-**动态意图与上下文管理**在页面记录中只保留一份已批准意图。模拟的原生 Goal 指向该版本，不另存一份目标副本。指针是未经验证的工作流约定：本演示不声称它比直接保存目标的 Goal 更可靠，任务文件也不是 Codex 的授权机制。官方运行标记（Active、Paused、Blocked、Complete）与原型的治理标签分开。已请求、失败、未确认或未知的暂停都让标记保持为 Active。只有明确确认后才显示 Paused。这些结果是模拟，不是正在运行的 Codex 会话；条件暂停是否可靠尚未验证。等待决定时，已批准的意图、范围、约束、验收标准和执行授权保持不变，发现、证据、提案和活动记录仍可追加。绑定较早版本的提案不能替换更新的已确认意图。原始对话、证据和早期意图版本都会保留。探索优先、均衡和执行优先仍然只改变可选意图守护助手的预设建议。[图 5 · 指针、运行状态与治理状态](./docs/intent-management/figure-5.png)
+**动态意图与上下文管理**在页面记录中只保留一份已批准意图。模拟的原生 Goal 指向该版本，不另存一份目标副本。指针是未经验证的工作流约定：本演示不声称它比直接保存目标的 Goal 更可靠，任务文件也不是 Codex 的授权机制。图 5 顺着这个关系讲到人的选择：假设不成立仍只是证据，提出重新评估不会改变已批准意图，已请求、失败、未确认或未知的暂停都让运行标记保持为 Active。只有明确确认后才显示 Paused。本页是浏览器模拟，不是正在运行的 Codex 会话，也不是实测到的 Codex 行为；条件暂停是否可靠尚未验证。受阻（Blocked）、已完成（Complete）和预算限制是本演示不设置的官方名称，它们不是治理标签。等待决定时，已批准的意图、范围、约束、验收标准和执行授权保持不变，发现、证据、提案和活动记录仍可追加。绑定较早版本的提案不能替换更新的已确认意图。原始对话、证据和早期意图版本都会保留。探索优先、均衡和执行优先仍然只改变可选意图守护助手的预设建议。[图 5 · 指针式 Goal 与随后的选择](./docs/intent-management/figure-5.png)
 
 **关联对话续接**提供原始会话引用、结构化摘要、带来源索引的摘要三种方式。索引可定位具体来源消息。来源删除与权限撤销分别呈现不可用状态。历史授权记录的是过去的决定，执行前须核对当前指令和实际状态。
 
@@ -50,7 +50,7 @@ Demo Gallery 用小型交互示例呈现技术提案，是供不同技术领域�
 | Figure 2 | 汇集任务、研究重点、探索和消息操作的工作台概念 | [原始讨论](https://github.com/openai/codex/discussions/64264) |
 | Figure 3 | 区分研究优先级与演进中的任务意图 | [SVG](./docs/intent-management/figure-3.svg) · [PNG](./docs/intent-management/figure-3.png) · [研究优先级与范围回复](https://github.com/openai/codex/discussions/64264#discussioncomment-19997850) |
 | Figure 4 | 人工处理研究中新出现的发现 | [SVG](./docs/intent-management/figure-4.svg) · [PNG](./docs/intent-management/figure-4.png) · [设计补充](https://github.com/openai/codex/discussions/64264#discussioncomment-19997697) |
-| Figure 5 | 指针式 Goal、原生运行状态与原型治理状态 | [SVG](./docs/intent-management/figure-5.svg) · [PNG](./docs/intent-management/figure-5.png) · [指针约定](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [暂停与续接](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899) |
+| Figure 5 | 指针式 Goal 与随后的选择 | [SVG](./docs/intent-management/figure-5.svg) · [PNG](./docs/intent-management/figure-5.png) · [指针约定](https://github.com/openai/codex/discussions/64264#discussioncomment-20019393) · [暂停与续接](https://github.com/openai/codex/discussions/64264#discussioncomment-20034899) |
 
 ## 🚀 本地运行
 
