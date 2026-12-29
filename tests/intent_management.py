@@ -37,7 +37,7 @@ def local_gallery():
 
 
 def fresh(page, root, lang="en"):
-    page.goto(root + DEMO)
+    page.goto(root + DEMO + "?case=startup")
     page.evaluate(
         """(lang) => {
           localStorage.setItem('demo-gallery:language', lang);
@@ -271,9 +271,165 @@ def navigation(page, root):
     assert assets.ok
 
 
+def search_flow(page, root, figures):
+    def shot(name):
+        if figures:
+            figures.mkdir(exist_ok=True, parents=True)
+            page.screenshot(path=figures / (name + ".png"), full_page=True)
+
+    def press(action):
+        page.locator("#search-" + action).click()
+
+    page.goto(root + DEMO)
+    expect(page).to_have_title("Dynamic Intent & Context Management · Demo Gallery")
+    expect(page.locator("#search-goal")).to_contain_text("within 200 ms")
+    assert page.evaluate("localStorage.length") == 0
+    expect(page.locator("#search-baseline")).to_contain_text("80 ms")
+    expect(page.locator("#search-acceptance")).not_to_contain_text("80 ms")
+    expect(page.locator(".search-preview")).to_contain_text("Not started")
+    expect(page.locator(".search-hint")).to_contain_text("Run all")
+    shot("first-after")
+    assert not overflow(page)
+    press("finish")
+    expect(page.locator("#search-writer")).to_contain_text("R1")
+    shot("conflict-b")
+    for scenario in "ABC":
+        for strategy in ("id", "text"):
+            page.select_option("#search-scenario", scenario)
+            page.select_option("#search-strategy", strategy)
+            press("rewind")
+            press("finish")
+            conflict = strategy == "text" and scenario != "A"
+            writer = 1 if conflict else 2 if scenario == "A" else 3
+            expect(page.locator("#search-writer")).to_contain_text(f"R{writer}")
+            latest = 2 if scenario == "A" else 3
+            expect(page.locator("#search-latency")).to_contain_text(f"R{latest} · 120 ms")
+            expect(page.locator("#search-writer")).to_have_text(f"R{writer} · {240 if conflict else 120} ms")
+            if conflict:
+                expect(page.locator("#search-delay")).to_have_text("200 ms")
+            else:
+                expect(page.locator("#search-delay")).to_have_count(0)
+            expect(page.locator(".search-preview")).not_to_contain_text("80 ms")
+            expect(page.locator(".search-preview .negative")).to_have_count(
+                0 if not conflict else 2 if scenario == "B" else 1)
+            assert not overflow(page)
+    expect(page.locator("#search-choices")).to_contain_text("Same content, wrong writer")
+    full = page.locator(".search-preview").inner_text()
+    page.set_viewport_size({"width": 390, "height": 844})
+    press("rewind")
+    page.locator("#search-step").focus()
+    for i in range(6):
+        page.keyboard.press("Enter")
+        expect(page.locator("#search-step")).to_be_focused()
+        expect(page.locator(".search-events li")).to_have_count(i + 1)
+        if i < 5:
+            last = page.locator(".search-events li").last.bounding_box()
+            assert 0 <= last["y"] and last["y"] + last["height"] <= 844
+        if i >= 3:
+            expect(page.locator("#search-writer")).to_contain_text("R1" if i == 5 else "R3")
+    assert page.locator(".search-preview").inner_text() == full
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        result, choices, timeline = [page.locator(".search-" + item).bounding_box()
+                                     for item in ("preview", "choices", "timeline")]
+        assert result["y"] < choices["y"] < timeline["y"] and not overflow(page)
+        page.locator("#search-rewind").focus()
+        page.keyboard.press("Tab")
+        expect(page.locator("#search-keep")).to_be_focused()
+    page.set_viewport_size({"width": 1280, "height": 900})
+    assert page.locator(".search-timeline").bounding_box()["x"] < page.locator(".search-preview").bounding_box()["x"]
+    shot("control-en")
+    page.locator("#lang").click()
+    expect(page.locator("#search-choices")).to_contain_text("内容相同")
+    page.set_viewport_size({"width": 390, "height": 844})
+    shot("mobile-conflict-zh")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    press("skip")
+    expect(page.locator("#search-evidence summary")).to_contain_text("1")
+    for choice in ("decline", "later", "cancel"):
+        press("review")
+        press(choice)
+        expect(page.locator("#search-goal")).to_have_text("在 200 ms 内显示搜索结果。")
+    press("keep")
+    press("reject")
+    press("review")
+    expect(page.locator("#search-diff")).to_be_focused()
+    expect(page.locator("#search-diff")).to_contain_text("候选")
+    shot("review-zh")
+    page.locator("#search-approve").focus()
+    page.keyboard.press("Enter")
+    page.reload()
+    expect(page.locator("#search-goal")).to_contain_text("旧请求不得覆盖")
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "pending")
+    expect(page.locator("#search-run")).to_have_text("历史回放 · Revision 1")
+    expect(page.locator("#search-choices")).to_contain_text("保存验证结果")
+    page.locator('a[href*="conversation-continuation"]').click()
+    expect(page.locator("#brief-checks")).not_to_contain_text("120 ms")
+    expect(page.locator("#brief-history")).to_contain_text("240 ms")
+    page.go_back()
+    page.locator("#search-evidence summary").click()
+    expect(page.locator("#search-evidence")).to_contain_text("目标版本不同")
+    expect(page.locator(".search-record")).to_have_count(2)
+    shot("revision-zh")
+    press("finish")
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "fail")
+    expect(page.locator("#search-run")).to_have_text("本次回放 · Revision 2")
+    press("keep")
+    expect(page.locator(".search-record").last).to_contain_text("不计入 · 写入来源错误")
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "fail")
+    press("compare")
+    expect(page.locator("#search-writer")).to_contain_text("R3")
+    press("keep")
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "pass")
+    expect(page.locator("#search-evidence")).to_contain_text("构建版本不同")
+    shot("accepted-zh")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert not overflow(page), "search mobile overflow"
+    shot("mobile-zh")
+    page.locator('a[href*="conversation-continuation"]').click()
+    expect(page).to_have_url(root + "demos/conversation-continuation/?case=search")
+    expect(page.locator("#flow-title")).to_contain_text("模拟接续")
+    expect(page.locator("#brief-checks")).to_contain_text("R3 · 120 ms")
+    expect(page.locator("#brief-history")).to_contain_text("R1 · 240 ms")
+    expect(page.locator("#brief-history")).to_contain_text("R3 → R2 → R1")
+    page.locator("#windows-case summary").click()
+    for term in ("80 ms", "R1", "R3", "已否决", "新鲜度", "不授予工具权限", "父环境", "Verifier", "退出 0"):
+        expect(page.locator("#flow")).to_contain_text(term)
+    assert not overflow(page), "handoff mobile overflow"
+    page.set_viewport_size({"width": 1280, "height": 900})
+    shot("handoff-zh")
+    page.locator("#lang").click()
+    expect(page.locator("#flow")).to_contain_text("Text-only matching rejected")
+    page.locator('a[href*="intent-management/?case=search"]').click()
+    page.go_back()
+    expect(page.locator("#flow-title")).to_contain_text("Simulated handoff")
+    page.go_forward()
+    expect(page.locator("#search-goal")).to_contain_text("correct results")
+    page.locator('a[href="?case=startup"]').click()
+    page.locator('button[data-action="reset"]').click()
+    page.locator("#reset-form button[type=submit]").click()
+    page.locator("#propose-reassessment").click()
+    page.locator('a[href="?case=search"]').click()
+    page.set_viewport_size({"width": 320, "height": 760})
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "pass")
+    assert not overflow(page), "320px overflow"
+    press("reset")
+    page.locator('#search-reset-form [type="submit"]').click()
+    expect(page.locator("#search-goal")).to_have_text("Show search results within 200 ms.")
+    page.locator('a[href="?case=startup"]').click()
+    expect(page.locator("#active-version")).to_have_text("v1")
+    expect(page.locator("#governance-state")).to_have_attribute("data-governance", "reassessment")
+    page.goto(root + "demos/conversation-continuation/")
+    page.locator('[data-action="linked-start"]').click()
+    page.locator('[data-action="confirm"]').click()
+    page.locator('[data-source]').first.click()
+    expect(page.locator("#source-access")).to_be_visible()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="chrome", choices=["chrome", "msedge", "chromium"])
+    parser.add_argument("--figures", type=Path)
     args = parser.parse_args()
     failures = []
     with local_gallery() as root, sync_playwright() as playwright:
@@ -287,15 +443,16 @@ def main():
                 ("languages", lambda page: languages(page, root)),
                 ("keyboard_and_layout", lambda page: keyboard_and_layout(page, root)),
                 ("navigation", lambda page: navigation(page, root)),
+                ("search_flow", lambda page: search_flow(page, root, args.figures)),
             )
             for name, case in cases:
                 context = browser.new_context(viewport={"width": 1280, "height": 900})
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+                page.on("console", lambda message: errors.append(message.text) if message.type in ("error", "warning") else None)
                 try:
-                    if name not in {"navigation"}:
+                    if name not in {"navigation", "search_flow"}:
                         fresh(page, root)
                     case(page)
                     assert not errors, errors

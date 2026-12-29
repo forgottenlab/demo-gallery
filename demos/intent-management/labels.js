@@ -194,7 +194,7 @@ const messages = {
   "pauseUnconfirmedBanner": ["The simulated pause result is unconfirmed. The runtime marker stays Active. This demo does not show execution as stopped.", "模拟的暂停结果为未确认。运行标记保持为进行中（Active）。本演示不会把执行显示为已停止。"],
   "pauseFailedBanner": ["The simulated pause result is failed. The runtime marker stays Active. This demo does not show execution as stopped.", "模拟的暂停结果为失败。运行标记保持为进行中（Active）。本演示不会把执行显示为已停止。"],
   "pauseUnknownBanner": ["The simulated pause result is unknown. The runtime marker stays Active. This demo does not show execution as stopped.", "模拟的暂停结果为未知。运行标记保持为进行中（Active）。本演示不会把执行显示为已停止。"],
-  "pauseConfirmedBanner": ["The simulated runtime marker is Paused after an explicit confirmation in this demo. This is not a live Codex session, and it is not the official Complete status.", "在本演示中明确确认后，模拟运行标记为已暂停（Paused）。这不是正在运行的 Codex 会话，也不是官方的 Complete 状态。"],
+  "pauseConfirmedBanner": ["The simulated marker is Paused, not Complete. This is not a live Codex session. Waiting for a decision stops no running process and revokes no tool access.", "模拟标记已暂停（Paused），尚未完成。这里只演示决策等待，无法暂停正在运行的进程或撤回工具权限。"],
   "decisionTitle": ["Your decision", "你的决定"],
   "decisionHelp": ["Choose what happens to the approved intent. A research priority is not a confirmed fact and is not execution authorization.", "选择已批准意图如何继续。研究优先级不是已确认的事实，也不是执行授权。"],
   "chooseKeep": ["Keep the current objective", "保持当前目标"],

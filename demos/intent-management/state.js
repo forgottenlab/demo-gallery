@@ -1,3 +1,4 @@
+import { initialSearch, validSearch } from './search.js';
 import { branchFindings, findings, intents, recommendations, revisionImpact, separateInvestigation, tasks, topics } from './scenario.js';
 
 export const storageKey = 'demo-gallery:intent-management:v2';
@@ -46,6 +47,7 @@ export function revisionTarget(intent, evidence, linked) {
 
 export function initialState() {
   return {
+    search: initialSearch(),
     runId: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
     selected: 'clarify',
     mode: 'balanced',
@@ -136,7 +138,14 @@ export function readStorage() {
   if (raw === null) return { state: initialState(), warning: '' };
   try {
     const state = JSON.parse(raw);
-    if (isStoredState(state)) return { state, warning: '', persisted: true };
+    if (isStoredState(state)) {
+      if (state.search === undefined) state.search = initialSearch();
+      if (!validSearch(state.search)) {
+        state.search = initialSearch();
+        return { state, warning: 'storageInvalid', persisted: true };
+      }
+      return { state, warning: '', persisted: true };
+    }
   } catch {
     // Recover malformed or outdated data with the sample defaults.
   }

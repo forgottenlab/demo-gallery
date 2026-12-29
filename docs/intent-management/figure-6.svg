@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="836" viewBox="0 0 1120 836" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">Figure 6. Same result, different writer</title>
+  <desc id="figure-desc">Case C sends ca, cat, ca and receives replies in reverse order. Both matching strategies show Camera. Text matching allows R1 to overwrite R3. Only R3's own response time tests the latest query's speed. Keeping evidence and approving a revised goal are separate decisions.</desc>
+  <style>
+    text { font: 17px system-ui, sans-serif; fill: #eef4f1; }
+    .title { font-size: 34px; font-weight: 710; letter-spacing: -.75px; }
+    .heading { font-size: 20px; font-weight: 670; }
+    .small { font-size: 16px; fill: #adbfba; }
+    .mint { fill: #a9f0cd; }
+    .amber { fill: #ffc491; }
+    .lane { fill: #17211f; stroke: #374742; }
+    .guide { stroke: #43574f; stroke-dasharray: 4 5; }
+    .span { stroke: currentColor; stroke-width: 3; }
+    .axis { font-size: 15px; fill: #adbfba; text-anchor: middle; }
+  </style>
+  <rect width="1120" height="836" fill="#101615"/>
+  <text x="44" y="55" class="title">Same result, different writer</text>
+  <text x="44" y="87" class="small">Figure 6 · Search cache · Case C · Deterministic browser simulation</text>
+  <rect x="44" y="115" width="1032" height="239" rx="12" class="lane"/>
+  <text x="68" y="150" class="heading">Three requests, two identical replies</text>
+  <text x="1050" y="150" class="small" text-anchor="end">Clock from the start of the replay (ms)</text>
+  <path d="M286 197v130" class="guide"/>
+  <text class="axis" x="286" y="186">0</text>
+  <path d="M346 197v130" class="guide"/>
+  <text class="axis" x="346" y="186">20</text>
+  <path d="M406 197v130" class="guide"/>
+  <text class="axis" x="406" y="186">40</text>
+  <path d="M766 197v130" class="guide"/>
+  <text class="axis" x="766" y="186">160</text>
+  <path d="M856 197v130" class="guide"/>
+  <text class="axis" x="856" y="186">190</text>
+  <path d="M1006 197v130" class="guide"/>
+  <text class="axis" x="1006" y="186">240</text>
+  <g color="#ffc491">
+    <text x="68" y="223" style="fill:currentColor;font-weight:650">R1 · ca → Camera</text>
+    <path d="M286 217H1006" class="span"/>
+    <circle cx="286" cy="217" r="6" fill="#17211f" stroke="currentColor" stroke-width="3"/>
+    <circle cx="1006" cy="217" r="7" fill="currentColor"/>
+    <rect x="601" y="203" width="90" height="28" fill="#17211f"/>
+    <text x="646" y="223" text-anchor="middle" style="fill:currentColor;font-weight:650">240 ms</text>
+  </g>
+  <g color="#adbfba">
+    <text x="68" y="270" style="fill:currentColor;font-weight:650">R2 · cat → Cat</text>
+    <path d="M346 264H856" class="span"/>
+    <circle cx="346" cy="264" r="6" fill="#17211f" stroke="currentColor" stroke-width="3"/>
+    <circle cx="856" cy="264" r="7" fill="currentColor"/>
+    <rect x="556" y="250" width="90" height="28" fill="#17211f"/>
+    <text x="601" y="270" text-anchor="middle" style="fill:currentColor;font-weight:650">170 ms</text>
+  </g>
+  <g color="#a9f0cd">
+    <text x="68" y="317" style="fill:currentColor;font-weight:650">R3 · ca → Camera</text>
+    <path d="M406 311H766" class="span"/>
+    <circle cx="406" cy="311" r="6" fill="#17211f" stroke="currentColor" stroke-width="3"/>
+    <circle cx="766" cy="311" r="7" fill="currentColor"/>
+    <rect x="541" y="297" width="90" height="28" fill="#17211f"/>
+    <text x="586" y="317" text-anchor="middle" style="fill:currentColor;font-weight:650">120 ms</text>
+  </g>
+  <g transform="translate(44,374)">
+    <rect width="504" height="176" rx="12" fill="#2b251e" stroke="#765d48"/>
+    <text x="24" y="37" class="heading">Match by query text</text>
+    <text x="24" y="72">Visible result · Camera     /     Content · Pass</text>
+    <text x="24" y="103">Last writer · R1     /     Own duration · 240 ms</text>
+    <text x="24" y="144" class="heading amber">Writer check · Fail — R1 overwrites R3</text>
+  </g>
+  <g transform="translate(572,374)">
+    <rect width="504" height="176" rx="12" fill="#1c3029" stroke="#507b68"/>
+    <text x="24" y="37" class="heading">Match by latest request ID</text>
+    <text x="24" y="72">Visible result · Camera     /     Content · Pass</text>
+    <text x="24" y="103">Last writer · R3     /     Own duration · 120 ms</text>
+    <text x="24" y="144" class="heading mint">Writer check · Pass — R3 keeps the view</text>
+  </g>
+  <text x="44" y="587">R3 meets the speed target in 120 ms. The old write lands 200 ms after R3 starts. Its own 240 ms is a separate duration.</text>
+  <rect x="44" y="614" width="1032" height="171" rx="12" class="lane"/>
+  <text x="68" y="651" class="heading">Revision 1 · Show results within 200 ms</text>
+  <text x="68" y="681">The earlier 80 ms lookup tested speed alone. Keep the failure even if you reject text matching.</text>
+  <path d="M68 702H1052" stroke="#374742"/>
+  <text x="68" y="735" class="heading mint">Revision 2 · Only after approval</text>
+  <text x="68" y="765">Retest speed, correct content and writer identity. Earlier evidence stays with Revision 1.</text>
+  <text x="44" y="816" class="small">Request identity does not establish data freshness. Cache reuse and revalidation remain open.</text>
+</svg>

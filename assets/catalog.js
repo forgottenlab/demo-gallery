@@ -36,7 +36,7 @@ export const topics = [{
       {
         ...demo('intent-management', 'intent-management', 'steering',
           { en: 'Dynamic Intent & Context Management', zh: '动态意图与上下文管理' },
-          { en: 'Compare a pointer Goal with the approved intent, distinguish runtime from governance, and confirm any revision.', zh: '对照指针式 Goal 与已批准意图，区分运行状态与治理状态，并确认任何修订。' },
+          { en: 'Replay a search race, decide what to keep and test a revised goal.', zh: '回放搜索请求，决定保留哪些证据，再验证修订后的目标。' },
           { url: 'https://github.com/openai/codex/discussions/64264#discussioncomment-19997850', label: { en: 'Discussion · Research priority and task scope', zh: '讨论 · 研究优先级与任务范围' } }),
         relatedReferences: [
           { kind: 'official', url: 'https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex', label: { en: 'Using Goals in Codex', zh: '在 Codex 中使用 Goal' } },
