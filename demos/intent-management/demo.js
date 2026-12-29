@@ -1,9 +1,12 @@
 import { mountDemo } from '../../assets/site.js';
+import { initialSearch, updateSearch } from './search.js';
+import { caseNav, searchView, searchReset } from './search-view.js';
 import { translations } from './labels.js';
 import { change, initialState, prepareRevision, readStorage, storageKey, writeStorage } from './state.js';
 import { context, renderApp, resetDialog, revisionDialog } from './views.js';
 
 const app = document.getElementById('intent-app');
+const search = new URLSearchParams(location.search).get('case') !== 'startup';
 const dialog = document.getElementById('intent-dialog');
 const status = document.getElementById('intent-notice');
 let { state, warning, persisted } = readStorage();
@@ -37,7 +40,8 @@ function restoreFocus(key, fallback) {
 function render() {
   const open = new Set(Array.from(app.querySelectorAll('details[data-keep][open]'), item => item.id));
   const selected = new Set(Array.from(app.querySelectorAll('#branch-form input:checked:not(:disabled)'), item => item.value));
-  app.innerHTML = renderApp(view(), warning);
+  app.innerHTML = caseNav(locale, search) + (search
+    ? searchView(state.search, locale, warning && t(warning)) : renderApp(view(), warning));
   for (const item of app.querySelectorAll('details[data-keep]')) item.open = open.has(item.id);
   const branchForm = app.querySelector('#branch-form');
   if (branchForm) {
@@ -83,11 +87,43 @@ function dispatch(event, focus, fallback = 'finding-select') {
 function showDialog(proposal, focus) {
   draft = proposal;
   dialogReturn = focus;
-  dialog.innerHTML = draft ? revisionDialog(view(), draft) : resetDialog(view());
+  dialog.innerHTML = search ? searchReset(locale) : draft ? revisionDialog(view(), draft) : resetDialog(view());
   dialog.showModal();
 }
 
+function searchAction(control) {
+  const action = control.dataset.search;
+  if (action === 'reset') return showDialog(null, focusKey(control));
+  const current = currentStorage();
+  const stale = current.runId !== state.runId || JSON.stringify(current.search) !== JSON.stringify(state.search);
+  state = current;
+  if (!stale) {
+    state.search = updateSearch(state.search, action, control.value);
+    warning = writeStorage(state);
+    persisted = !warning;
+  }
+  render();
+  const focus = action === 'review' ? 'search-diff' : control.id;
+  restoreFocus({ id: focus }, 'search-choices');
+  if (action === 'review' || action === 'approve' || action === 'compare') {
+    document.activeElement.scrollIntoView({ block: 'nearest' });
+  }
+  if (['step', 'finish'].includes(action) && matchMedia('(max-width: 820px)').matches) {
+    const controls = app.querySelector('.search-controls .actions');
+    if (controls.getBoundingClientRect().top > innerHeight / 3) controls.scrollIntoView({ block: 'start' });
+  }
+  if (stale) return announce('staleRevision');
+  status.textContent = [
+    app.querySelector('.search-events li:last-child')?.textContent,
+    app.querySelector('.search-preview')?.innerText,
+    app.querySelector('#search-acceptance').textContent,
+    app.querySelector('#search-choices')?.textContent
+  ].join(' ');
+}
+
 app.addEventListener('click', event => {
+  const searchButton = event.target.closest('button[data-search]');
+  if (searchButton) return searchAction(searchButton);
   const button = event.target.closest('button[data-action]');
   if (!button) return;
   const { action, id, detail } = button.dataset;
@@ -103,6 +139,7 @@ app.addEventListener('click', event => {
 });
 
 app.addEventListener('change', event => {
+  if (event.target.matches('select[data-search]')) return searchAction(event.target);
   if (event.target.id === 'finding-select') {
     dispatch({ type: 'observe', id: event.target.value }, focusKey(event.target));
   } else if (event.target.form?.id === 'branch-form') {
@@ -122,10 +159,11 @@ dialog.addEventListener('click', event => {
 
 dialog.addEventListener('submit', event => {
   event.preventDefault();
-  if (event.target.id === 'reset-form') {
-    state = initialState();
-    warning = writeStorage(null);
-    persisted = false;
+  if (['reset-form', 'search-reset-form'].includes(event.target.id)) {
+    const current = currentStorage();
+    state = search ? { ...current, search: initialSearch() } : { ...initialState(), search: current.search };
+    warning = writeStorage(state);
+    persisted = !warning;
     dialog.close();
     for (const item of app.querySelectorAll('details[open]')) item.open = false;
     render();
@@ -160,6 +198,9 @@ window.addEventListener('storage', event => {
 
 mountDemo(translations, language => {
   locale = language;
+  if (!search) document.getElementById('demo-intro').textContent = locale === 'zh'
+    ? '对照指针式 Goal 与已批准意图，区分运行状态与治理状态，并确认任何修订。'
+    : 'Compare a pointer Goal with the approved intent, distinguish runtime from governance, and confirm any revision.';
   status.textContent = '';
   render();
 });

@@ -1,9 +1,12 @@
 import { findDemo } from '../../assets/catalog.js';
 import { mountDemo } from '../../assets/site.js';
+import { readStorage, storageKey as intentKey } from '../intent-management/state.js';
+import { searchBrief } from '../intent-management/search-view.js';
 import { conversations, fields, messages, modes, topic } from './example.js';
 import { labels } from './labels.js';
 
 const storageKey = 'demo-gallery:continuation:v1';
+const search = new URLSearchParams(location.search).get('case') === 'search';
 const steps = ['limit', 'handoff', 'linked', 'verify'];
 const accessOptions = ['available', 'deleted', 'restricted'];
 const fieldEntries = Object.entries(fields);
@@ -213,6 +216,14 @@ function renderConcepts() {
 const views = { limit: limitView, new: newView, handoff: handoffView, linked: linkedView, verify: verifyView };
 
 function render(keepDisclosure = false) {
+  if (search) {
+    document.querySelector('.flow-bar').hidden = true;
+    conceptDetails.hidden = true;
+    document.querySelector('.community').hidden = true;
+    const saved = readStorage();
+    flow.innerHTML = searchBrief(saved.persisted && !saved.warning ? saved.state.search : null, locale);
+    return;
+  }
   const activeStep = state.stage === 'new' ? 'limit' : state.stage;
   const progress = steps.indexOf(activeStep);
   const openDisclosure = keepDisclosure && flow.querySelector('details')?.open;
@@ -308,9 +319,18 @@ reset.addEventListener('click', () => {
   status.textContent = copy.resetDone;
 });
 
+if (search) window.addEventListener('storage', event => {
+  if (event.key === intentKey || event.key === null) render();
+});
+
 mountDemo(labels, language => {
   locale = language;
   copy = labels[locale];
+  if (search) {
+    document.getElementById('demo-intro').textContent = locale === 'zh'
+      ? '只读本浏览器保存的案例。没有调用模型或传输会话。'
+      : 'Read-only snapshot from this browser. No model call or session transfer.';
+  }
   const communityLinks = document.getElementById('community-links');
   const primaryReference = document.querySelector('main > .demo-reference');
   if (primaryReference) communityLinks.before(primaryReference);

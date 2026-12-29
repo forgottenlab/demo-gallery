@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { deepStrictEqual } from 'node:assert';
 import { validateCatalog } from '../assets/catalog.js';
+import { acceptance, baseline, exclusions, initialSearch, recordFor, replay, updateSearch, validSearch } from '../demos/intent-management/search.js';
+import { searchBrief, searchView } from '../demos/intent-management/search-view.js';
 import { translations } from '../demos/intent-management/labels.js';
 import { authorization, intents } from '../demos/intent-management/scenario.js';
 import { active, change, governance, initialState, legacyStorageKey, prepareRevision, readStorage, storageKey, writeStorage } from '../demos/intent-management/state.js';
@@ -200,6 +203,87 @@ for (const retired of ['budget-limited', 'Blocked', 'Complete', 'not a Codex exp
 for (const name of ['figure-3.svg', 'figure-3.png', 'figure-4.svg', 'figure-4.png']) {
   readFileSync(new URL(`../docs/intent-management/${name}`, import.meta.url));
 }
+
+for (const [scenario, strategy, writer, correct, consistent] of [
+  ['A', 'text', 2, true, true], ['A', 'id', 2, true, true],
+  ['B', 'text', 1, false, false], ['B', 'id', 3, true, true],
+  ['C', 'text', 1, true, false], ['C', 'id', 3, true, true]
+]) {
+  let s = { ...initialSearch(), scenario, strategy };
+  const full = replay(updateSearch(s, 'finish'));
+  assert(full.writerLatency === full.writer.returned - full.writer.sent, 'writer duration');
+  assert(full.writeDelay === full.writer.returned - full.active.sent, 'delay from active input');
+  assert(full.latency === full.latest.returned - full.latest.sent, 'speed uses latest response');
+  if (!consistent) assert(full.writerLatency > 200 && full.fast && full.writeDelay === 200, 'three distinct clocks');
+  const ids = scenario === 'A' ? '1221' : '123321';
+  for (const id of ids) {
+    s = updateSearch(s, 'step');
+    assert(validSearch(s) && String(replay(s).events.at(-1).request.id) === id, 'send and receive order');
+    const partial = replay(s);
+    if (!partial.writer) assert(partial.writerLatency == null && partial.writeDelay == null && partial.latency == null, 'no future measurements');
+    else assert(partial.writerLatency === partial.writer.returned - partial.writer.sent, 'step writer timing');
+  }
+  const r = replay(s);
+  deepStrictEqual(r, full, 'stepping and full replay must agree');
+  assert(r.done && r.fast && r.latency === 120 && r.writer.id === writer, scenario + strategy);
+  assert(r.correct === correct && r.consistent === consistent, 'content vs writer ' + scenario + strategy);
+  assert(r.events.at(-1).accepted === !consistent && r.active === r.latest, 'last reply decision');
+  assert(updateSearch(s, 'approve').revision === 1, 'approval requires review');
+}
+
+const race = updateSearch(initialSearch(), 'finish');
+for (const action of ['keep', 'skip', 'reject']) {
+  const choice = updateSearch(race, action);
+  assert(choice.revision === 1 && choice.saved.length === Number(action === 'keep'), action);
+}
+const review = updateSearch(updateSearch(updateSearch(race, 'keep'), 'reject'), 'review');
+for (const action of ['later', 'cancel', 'decline']) {
+  const choice = updateSearch(review, action);
+  assert(choice.revision === 1 && choice.saved.length === 1 && validSearch(choice), action);
+}
+const approvedSearch = updateSearch(review, 'approve');
+assert(approvedSearch.revision === 2 && approvedSearch.rejected && acceptance(approvedSearch) === 'pending', 'revision invalidates history');
+const lateSave = updateSearch(updateSearch(updateSearch(race, 'review'), 'approve'), 'keep');
+assert(lateSave.saved[0].runRevision === 1 && acceptance(lateSave) === 'pending', 'late save cannot relabel a run');
+const recheck = updateSearch(approvedSearch, 'finish');
+assert(acceptance(recheck) === 'fail' && replay(recheck).fast, 'fast wrong reply fails revised check');
+const candidate = updateSearch(approvedSearch, 'compare');
+assert(acceptance(candidate) === 'pending', 'unsaved replay');
+const checked = updateSearch(candidate, 'keep');
+assert(acceptance(checked) === 'pass' && checked.saved.length === 2, 'current evidence counts');
+assert(exclusions(baseline, checked).join() === 'revision,build,conditions,missing', 'baseline exclusions');
+assert(exclusions(recordFor(checked.saved[0]), checked).includes('writer'), 'wrong writer excluded');
+assert(acceptance(updateSearch(checked, 'scenario', 'C')) === 'pending', 'other scenario cannot count');
+const control = updateSearch(updateSearch(approvedSearch, 'scenario', 'C'), 'finish');
+assert(acceptance(control) === 'fail' && replay(control).correct, 'identical content cannot satisfy identity');
+const failedRun = updateSearch(control, 'keep');
+assert(acceptance(failedRun) === 'fail' && failedRun.saved.length === 2, 'failed writer retained without passing');
+deepStrictEqual(exclusions(recordFor(failedRun.saved.at(-1)), failedRun), ['writer']);
+const sixth = readFileSync(new URL('../docs/intent-management/figure-6.svg', import.meta.url), 'utf8');
+const image = readFileSync(new URL('../docs/intent-management/figure-6.png', import.meta.url));
+const dimensions = sixth.match(/viewBox="0 0 (\d+) (\d+)"/);
+assert(image.readUInt32BE(16) === dimensions[1] * 2 && image.readUInt32BE(20) === dimensions[2] * 2, 'figure 6 at 2x');
+const sample = replay(control);
+for (const time of [baseline.latency, sample.latency, sample.writeDelay, sample.writerLatency]) {
+  assert(sixth.includes(`${time} ms`), 'figure 6 matches replay timings');
+}
+for (const doc of Object.values(readme)) {
+  assert(['figure-6.svg', 'figure-6.png', 'demos/intent-management/?case=search', '20555046', '20546497', '20516892', '20519158'].every(term => doc.includes(term)), 'figure 6 links and credits');
+}
+writeStorage({ ...started, search: checked });
+const restored = readStorage().state;
+assert(acceptance(restored.search) === 'pass' && restored.search.revision === 2 && goal(restored) === 'investigate', 'restore isolated cases');
+for (const lang of ['en', 'zh']) {
+  const brief = searchBrief(restored.search, lang);
+  assert(['80 ms', 'R1', 'R3', 'Verifier', 'lab.keep', '8f5665e', 'Revision 2'].every(word => brief.includes(word)), 'handoff ' + lang);
+  assert(!brief.includes('undefined') && !searchView(review, lang, '').includes('undefined'), 'localized search ' + lang);
+}
+const legacy = { ...started };
+delete legacy.search;
+writeStorage(legacy);
+assert(readStorage().state.runId === started.runId && readStorage().state.search.revision === 1, 'pre-search v2');
+writeStorage({ ...started, search: { ...checked, decision: 'cancel' } });
+assert(readStorage().warning === 'storageInvalid' && readStorage().state.search.revision === 1, 'inconsistent approval');
 
 if (failed) {
   console.error(`${failed} assertion(s) failed`);
