@@ -2,11 +2,13 @@ import { findDemo } from '../../assets/catalog.js';
 import { mountDemo } from '../../assets/site.js';
 import { readStorage, storageKey as intentKey } from '../intent-management/state.js';
 import { searchBrief } from '../intent-management/search-view.js';
+import { handoffSample } from '../intent-management/search.js';
 import { conversations, fields, messages, modes, topic } from './example.js';
 import { labels } from './labels.js';
 
 const storageKey = 'demo-gallery:continuation:v1';
 const search = new URLSearchParams(location.search).get('case') === 'search';
+const sample = search && new URLSearchParams(location.search).get('fixture') === 'bc';
 const steps = ['limit', 'handoff', 'linked', 'verify'];
 const accessOptions = ['available', 'deleted', 'restricted'];
 const fieldEntries = Object.entries(fields);
@@ -220,6 +222,10 @@ function render(keepDisclosure = false) {
     document.querySelector('.flow-bar').hidden = true;
     conceptDetails.hidden = true;
     document.querySelector('.community').hidden = true;
+    if (sample) {
+      flow.innerHTML = searchBrief(handoffSample(), locale, true);
+      return;
+    }
     const saved = readStorage();
     flow.innerHTML = searchBrief(saved.persisted && !saved.warning ? saved.state.search : null, locale);
     return;
@@ -319,7 +325,7 @@ reset.addEventListener('click', () => {
   status.textContent = copy.resetDone;
 });
 
-if (search) window.addEventListener('storage', event => {
+if (search && !sample) window.addEventListener('storage', event => {
   if (event.key === intentKey || event.key === null) render();
 });
 
@@ -327,7 +333,9 @@ mountDemo(labels, language => {
   locale = language;
   copy = labels[locale];
   if (search) {
-    document.getElementById('demo-intro').textContent = locale === 'zh'
+    document.getElementById('demo-intro').textContent = sample
+      ? (locale === 'zh' ? '只读合成练习，独立于个人记录。未进行跨模型实验。' : 'Read-only exercise, independent of saved work. No cross-model test was run.')
+      : locale === 'zh'
       ? '只读本浏览器保存的案例。没有调用模型或传输会话。'
       : 'Read-only snapshot from this browser. No model call or session transfer.';
   }
