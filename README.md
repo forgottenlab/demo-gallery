@@ -36,6 +36,10 @@ The [Topic Map](https://forgottenlab.github.io/demo-gallery/#topic-map) connects
 
 Keep the failed writer check, reject text-only matching and review the goal separately. After approval, retest by latest ID, save the result and open the handoff. Only evidence matching the approved revision, selected case and simulated build can satisfy the revised goal. Freshness remains undecided.
 
+Try saving the first run after approval. Following [gimjungwook’s comparison](https://github.com/openai/codex/discussions/64264#discussioncomment-20872096), the record shows “Ran under Rev 1 · Saved during Rev 2”. The first save survives duplicates. Older records with no save revision show “unknown”. Saving proves neither review nor approval.
+
+[giancolif2030-ui’s scope check](https://github.com/openai/codex/discussions/64264#discussioncomment-20874371) is visible in the handoff. With only C verified on Revision 2 / cache-02, switching to B shows Pending and returning to C restores Pass. The overview lists matching case evidence and the current replay. Leaving an unsaved run can leave no record. The list assigns no tasks.
+
 The **Startup regression** case keeps one approved intent in the page record. A simulated native Goal points at that version instead of storing a second copy of the objective. The pointer is an unverified workflow convention: it is not claimed to be more reliable than a direct Goal, and a task file is not a Codex authorization mechanism. Figure 5 follows that relationship into a choice: a failed assumption stays evidence, a proposed reassessment does not change the approved intent, and a requested, failed, unconfirmed, or unknown pause leaves the runtime marker Active. Only an explicit confirmation shows Paused. The page is a browser simulation, not a live Codex session. It is not observed Codex behavior, and conditional-pause reliability is unverified. Blocked, Complete, and budget-limited are official names the demo does not set; they are not governance labels. While a decision is pending, the approved intent, scope, constraints, acceptance criteria, and execution authorization stay put. Findings, evidence, proposals, and activity can still be appended. A proposal tied to an older version cannot replace a newer confirmed intent. The original transcript, evidence, and earlier intent versions remain. Explore, Balanced, and Execute still change only the optional Intent Guardian’s scripted advice. [Figure 5 · Pointer Goal and the choice that follows](./docs/intent-management/figure-5.png)
 
 The **Linked Conversation Continuation** example offers an original-conversation reference, a structured summary, and a summary with a source index. Index entries point to individual source messages. Deleted and revoked sources have distinct unavailable states. Historical approval is evidence of a past decision. Acting again requires checking the current instruction and actual state.
@@ -69,6 +73,8 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open a local demo after starting the server. [Figure 6](http://127.0.0.1:8000/demos/intent-management/?case=search) · [Streaming](http://127.0.0.1:8000/demos/streaming-scroll/)
+
+The [read-only handoff exercise](http://127.0.0.1:8000/demos/conversation-continuation/?case=search&fixture=bc) uses a fixed synthetic example independent of your saved search. Only this exercise puts B and C in scope and leaves A optional. It prepares a baseline for a [proposed comparison](https://github.com/openai/codex/discussions/64264#discussioncomment-20915158). No cross-model experiment has been run.
 
 ## 🧱 Project structure and validation
 

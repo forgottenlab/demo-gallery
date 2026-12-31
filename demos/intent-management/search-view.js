@@ -1,4 +1,4 @@
-import { acceptance, baseline, buildFor, exclusions, recordFor, replay, scenarios, strategies } from './search.js';
+import { acceptance, baseline, buildFor, coverage, exclusions, recordFor, replay, savedReplay, scenarios, strategies } from './search.js';
 
 const words = {
   title: ['Search cache', '搜索缓存'],
@@ -49,6 +49,18 @@ const words = {
   saveCheck: ['Save the result for review. Only qualifying evidence counts.', '可保存本次验证结果，符合当前条件的证据才能计入验收。'],
   failedCheck: ['Keep the failed result for review. It cannot satisfy this goal.', '失败结果也可保留供复查，不能据此通过当前验收。'],
   history: ['Saved evidence', '已保存的证据'], counts: ['Counts', '计入'], excluded: ['Excluded', '不计入'],
+  ran: ['Ran under Rev', '执行于 Rev'], saved: ['Saved during Rev', '保存于 Rev'],
+  unknownSave: ['Save revision unknown', '保存版本未知'], sample: ['Built-in sample', '内置样例'],
+  recorded: ['The first save records timing only. It does not establish review or approval.', '首次保存仅记录时点，不能证明用户已阅读或批准。'],
+  noRecord: ['No run on record', '无回放记录'], unsaved: ['Run not saved', '回放未保存'],
+  cases: ['Case evidence', '场景证据'],
+  checksOnly: ['Evidence by case only. No release decision or extra tasks.', '仅列各场景证据，不代表发布验收，也不新增任务。'],
+  practice: ['Synthetic exercise only · B and C in scope. A is optional.', '仅限合成练习 · 验收范围为 B、C，A 非必做。'],
+  speedOnly: ['Speed only. A single lookup cannot establish case coverage.', '仅验速度。单次查询不能证明已覆盖下列场景。'],
+  criteria: ['≤ 200 ms · correct content · latest writer', '≤ 200 ms · 内容正确 · 最新请求写入'],
+  saveFirst: ['Save the unsaved result before claiming a pass.', '回放结果尚未保存，保留合格证据后才能判定通过。'],
+  verifyCase: ['Next case to verify', '下一项待验证场景'],
+  wait: ['Confirm scope before testing more cases.', '如需追加场景，先确认范围。'],
   single: ['Single lookup · speed only', '单次查询 · 仅测速度'], rapid: ['Rapid input', '快速输入'],
   environment: ['Browser simulation', '浏览器模拟环境'],
   revision: ['different revision', '目标版本不同'], build: ['different build', '构建版本不同'],
@@ -66,8 +78,8 @@ const words = {
   reason: ['measured one lookup under Revision 1. It never checked final content or the writer.', '仅验证了 Revision 1 的单次查询速度，未核对最终内容和写入者。'],
   reproduce: ['Match by text. Send ca → cat → ca and return R3 → R2 → R1. B changes the data, C keeps it identical.', '按文字匹配，发送 ca → cat → ca，按 R3 → R2 → R1 返回。B 的两次 ca 内容不同，C 完全相同。'],
   none: ['No implementation rejected.', '尚未否决任何实现。'],
-  next: ['Next check', '下一步验证'], real: ['Before real use, verify the target build and data freshness with separate permission.', '实际使用前，需另获授权核验目标构建与数据新鲜度。'],
-  todo: ['Replay B and C with the latest ID. Time the last query independently and verify final content and writer.', '用最新 ID 回放 B 和 C。单独计时最后一次查询，核对最终内容与写入者。'],
+  next: ['Next check', '下一步验证'],
+  todo: ['To verify the selected case, replay it and check latency, content and the last writer.', '如要验证所选场景，请回放并核对延迟、内容和最后写入者。'],
   original: ['Return to search', '返回搜索案例'], other: ['Original continuation example', '原续接案例'],
   missingState: ['No saved search in this browser. Open the search example first.', '当前浏览器没有可用的搜索记录，请先打开搜索案例。'],
   windows: ['Windows regression · Why the input path matters', 'Windows 回归 · 为什么传参路径很重要'],
@@ -160,18 +172,26 @@ function choices(s, run, t) {
   </section>`;
 }
 
+function provenance(record, t) {
+  if (record === baseline) return `${t('sample')} · ${revision(record.revision)}`;
+  const ran = `${t('ran')} ${record.revision}`;
+  if (record.savedRevision === undefined) return `${ran} · ${t('unknownSave')}`;
+  return record.savedRevision === record.revision ? ran :
+    `${ran} · <span class="prior-run">${t('saved')} ${record.savedRevision}</span>`;
+}
+
 function evidence(s, t) {
   const records = [baseline, ...s.saved.map(recordFor)];
   return `<details id="search-evidence" data-keep><summary>${t('history')} · ${records.length}</summary>
     ${records.map(record => {
       const reasons = exclusions(record, s);
       return `<div class="search-record">
-        <b>${revision(record.revision)} · ${record.build} · ${t('environment')} · ${t(record.environment)} ${record.scenario ?? ''} · ${record.strategy ? 'R' + record.latest + ' · ' : ''}${ms(record.latency)}</b>
+        <b>${provenance(record, t)} · ${record.build} · ${t('environment')} · ${t(record.environment)} ${record.scenario ?? ''} · ${record.strategy ? 'R' + record.latest + ' · ' : ''}${ms(record.latency)}</b>
         ${record.strategy ? `<p>${t(record.strategy)} · ${t('writerLabel')} R${record.writer} · ${ms(record.writerLatency)} · ${t('correct')} ${result(record.correct, t)} · ${t('identity')} ${result(record.consistent, t)}</p>` : ''}
-        <p class="${reasons.length ? 'negative' : 'positive'}">${reasons.length ? t('excluded') + ' · ' + reasons.map(t).join(' / ') : t('counts')}</p>
+        <p class="${reasons.length ? 'negative' : 'positive'}">${reasons.length ? t('excluded') + ' · ' + reasons.map(t).join(' / ') : t('counts') + (s.revision === 1 ? ' · ' + t('speed') : '')}</p>
       </div>`;
     }).join('')}
-    <p class="muted">${t('evidenceNote')}</p>
+    <p class="muted">${t('evidenceNote')} ${t('recorded')}</p>
   </details>`;
 }
 
@@ -200,6 +220,8 @@ export function searchView(s, locale, warning) {
     <details id="search-limits" data-keep><summary>${t('limits')}</summary>
       <p>${t('native')}</p><p>${t('freshness')}</p>
       <div class="actions"><a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">Codex CLI · /goal</a>
+        <a href="https://github.com/openai/codex/discussions/64264#discussioncomment-20872096">gimjungwook · ${t('history')}</a>
+        <a href="https://github.com/openai/codex/discussions/64264#discussioncomment-20874371">giancolif2030-ui · ${t('cases')}</a>
         <a href="https://github.com/openai/codex/discussions/64264#discussioncomment-20555046">#64264 · ${t('title')}</a>
         <a href="https://github.com/gaurshalendra2412/axi-runtime/blob/48e0ce80b06733a769a1f82ca35e80c91804891b/docs/EVIDENCE_REVISION_TEST.md">AXI · Test 58</a></div>
     </details>
@@ -215,19 +237,34 @@ export function searchReset(locale) {
     <button class="primary" type="submit">${t('reset')}</button></div></form>`;
 }
 
-export function searchBrief(s, locale) {
+function caseOverview(s, rows, t, sample) {
+  return `<div id="case-coverage">
+    <strong>${t('cases')} · ${revision(s.revision)} / ${buildFor(s.strategy)}</strong>
+    <p class="small muted">${t('environment')} · ${t('rapid')} · ${t(s.revision === 1 ? 'speedOnly' : 'criteria')}</p>
+    <ul>${rows.map(({ scenario, status, saved }) =>
+      `<li data-case="${scenario}" data-status="${status}"><b>${scenario}</b>
+        <span>${t(scenario)}</span><strong>${t(status)}${status === 'fail' && !saved ? ' · ' + t('unsaved') : ''}</strong></li>`
+    ).join('')}</ul>
+    <p class="small muted">${t(sample ? 'practice' : 'checksOnly')}</p>
+  </div>`;
+}
+
+export function searchBrief(s, locale, sample = false) {
   const t = translate(locale);
   const run = s && replay(s);
   const decision = { decline: 'declined', later: 'deferred', cancel: 'cancelled' }[s?.decision];
   const records = s ? s.saved.map(recordFor) : [];
-  const current = records.find(record => !exclusions(record, s).length && record.scenario === s.scenario);
-  const shown = run?.done ? recordFor(s) : null;
+  const rows = s ? coverage(s) : [];
+  const nextCase = sample && rows.find(row => ['B', 'C'].includes(row.scenario) && row.status !== 'pass');
+  const current = rows.find(row => row.scenario === s.scenario);
+  const kept = s && savedReplay(s);
+  const shown = run?.done ? recordFor(kept ?? s) : null;
   const sameRun = record => shown && record.revision === shown.revision &&
     record.scenario === shown.scenario && record.strategy === shown.strategy;
   const history = records.filter(record => !record.consistent && !sameRun(record));
   const earlier = shown && shown.revision !== s.revision;
   const attempt = (record, kept) => `<div class="brief-run">
-    <b>${revision(record.revision)} · ${record.scenario} / ${record.build} · ${t(record.strategy)} · ${t(kept ? 'kept' : 'skipped')}</b>
+    <b>${kept ? provenance(record, t) : revision(record.revision)} · ${record.scenario} / ${record.build} · ${t(record.strategy)} · ${t(kept ? 'kept' : 'skipped')}</b>
     <p>${t('latency')} R${record.latest} · ${ms(record.latency)} / ${t('writerLabel')} R${record.writer} · ${ms(record.writerLatency)}</p>
     <p>${t('correct')} ${result(record.correct, t)} · ${t('identity')} ${result(record.consistent, t)}</p>
   </div>`;
@@ -236,23 +273,26 @@ export function searchBrief(s, locale) {
     ${!s ? `<p>${t('missingState')}</p>` : `
     ${goal(s, t)}
     <section id="brief-checks"><h3>${t('checks')}</h3>
-      ${earlier ? `<p>${t('newCheck')}</p>` : shown ? attempt(shown, s.retention === 'keep') :
+      ${caseOverview(s, rows, t, sample)}
+      ${earlier ? `<p>${t('newCheck')}</p>` : shown ? attempt(shown, Boolean(kept)) :
         `<p>${t('events')} · ${s.step}/${run.total} · ${t('writerLabel')} ${run.writer ? 'R' + run.writer.id + ' · ' + ms(run.writerLatency) : '—'}</p>`}
-      ${current && !shown ? attempt(current, true) : ''}
+      ${current.record && !shown ? attempt(current.record, true) : ''}
     </section>
     <section id="brief-history"><h3>${t('attempts')}</h3><p>${ms(baseline.latency)} ${t('reason')}</p>
-      ${earlier ? attempt(shown, s.retention === 'keep') : ''}
+      ${earlier ? attempt(shown, Boolean(kept)) : ''}
       ${history.map(record => attempt(record, true)).join('')}
       <p>${s.rejected ? t('rejected') + ' · ' + s.rejected.scenario : t('none')}</p>
       ${s.rejected || history.length || run.consistent === false ? `<p>${t('reproduce')} ${t('old')}</p>` : ''}
       ${fixture(t)}
     </section>
     <section><h3>${t('next')}</h3><p>${t('freshness')}</p>
-      <p>${t(s.revision === 1 ? 'unchanged' : acceptance(s) === 'pass' ? 'real' : run.done && run.consistent && s.runRevision === 2 ? 'saveCheck' : 'todo')}</p>
+      <p>${nextCase ? t('verifyCase') + ' · ' + nextCase.scenario + ' — ' + t(nextCase.scenario) :
+        t(s.revision === 1 ? 'unchanged' : current.status === 'pass' ? 'wait' :
+          current.status === 'unsaved' ? 'saveFirst' : 'todo')}</p>
       ${s.revision === 1 ? 'Revision 2 · ' + t(decision || 'proposed') + ' · ' + t('revised') : ''}</section>
     ${evidence(s, t)}
     <details><summary>${t('quiz')}</summary>${t('answer')}</details>`}
-    <div class="actions"><a class="button primary" href="../intent-management/?case=search">${t('original')}</a>
+    <div class="actions"><a class="button primary" href="../intent-management/?case=search">${sample ? t('title') : t('original')}</a>
       <a href="./">${t('other')}</a></div>
   </article>`;
 }

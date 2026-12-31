@@ -426,10 +426,85 @@ def search_flow(page, root, figures):
     expect(page.locator("#source-access")).to_be_visible()
 
 
+def handoff_coverage(page, root, captures):
+    def capture(selector, name):
+        if captures:
+            captures.mkdir(exist_ok=True, parents=True)
+            page.locator(selector).screenshot(path=captures / (name + ".png"))
+
+    def act(name):
+        page.locator("#search-" + name).click()
+
+    def stored():
+        return page.evaluate("JSON.parse(localStorage.getItem('demo-gallery:intent-management:v2')).search")
+
+    brief = root + "demos/conversation-continuation/?case=search"
+    page.goto(root + DEMO)
+    page.select_option("#search-scenario", "C")
+    for action in ("finish", "reject", "review", "approve", "keep"):
+        act(action)
+    page.reload()
+    page.locator("#search-evidence summary").click()
+    expect(page.locator(".search-record").last).to_contain_text("Ran under Rev 1 · Saved during Rev 2")
+    expect(page.locator(".search-record").first).not_to_contain_text("Saved during")
+    page.locator("#lang").click()
+    expect(page.locator(".search-record").last).to_contain_text("执行于 Rev 1 · 保存于 Rev 2")
+    capture("#search-evidence", "late-save")
+    act("compare")
+    page.goto(brief)
+    expect(page.locator('[data-case="C"]')).to_have_attribute("data-status", "unsaved")
+    page.goto(root + DEMO)
+    page.locator("#search-keep").focus()
+    page.keyboard.press("Enter")
+    saved = stored()
+    for scenario, verdict in (("C", "pass"), ("B", "pending"), ("C", "pass")):
+        page.select_option("#search-scenario", scenario)
+        expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", verdict)
+        page.locator('a[href*="conversation-continuation"]').click()
+        expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", verdict)
+        expect(page.locator('[data-case="C"]')).to_have_attribute("data-status", "pass")
+        expect(page.locator('[data-case="B"]')).to_have_attribute("data-status", "noRecord")
+        expect(page.locator("#brief-history")).to_contain_text("保存于 Rev 2")
+        expect(page.locator("#flow")).not_to_contain_text("下一项待验证场景")
+        page.go_back()
+    act("finish")
+    act("keep")
+    assert stored()["saved"] == saved["saved"]
+    page.evaluate("""() => {
+      const key = 'demo-gallery:intent-management:v2';
+      const state = JSON.parse(localStorage.getItem(key));
+      state.search.saved.forEach(record => delete record.savedRevision);
+      localStorage.setItem(key, JSON.stringify(state));
+    }""")
+    page.reload()
+    expect(page.locator("#search-acceptance")).to_have_attribute("data-verdict", "pass")
+    page.goto(brief)
+    expect(page.locator("#brief-history")).to_contain_text("保存版本未知")
+    legacy = stored()
+    page.goto(brief + "&fixture=bc")
+    expect(page.locator("#brief-history")).to_contain_text("执行于 Rev 1 · 保存于 Rev 2")
+    expect(page.locator("#flow")).to_contain_text("下一项待验证场景 · B")
+    expect(page.locator("#case-coverage")).to_contain_text("A 非必做")
+    capture("#flow", "brief")
+    page.locator("#lang").click()
+    expect(page.locator("#flow")).to_contain_text("Next case to verify · B")
+    capture("#case-coverage", "coverage")
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert not overflow(page)
+        if width == 390:
+            capture("#brief-checks", "mobile")
+        page.locator("#search-evidence summary").focus()
+        page.keyboard.press("Enter")
+        assert not overflow(page)
+    assert stored() == legacy
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="chrome", choices=["chrome", "msedge", "chromium"])
     parser.add_argument("--figures", type=Path)
+    parser.add_argument("--handoff-captures", type=Path)
     args = parser.parse_args()
     failures = []
     with local_gallery() as root, sync_playwright() as playwright:
@@ -444,6 +519,7 @@ def main():
                 ("keyboard_and_layout", lambda page: keyboard_and_layout(page, root)),
                 ("navigation", lambda page: navigation(page, root)),
                 ("search_flow", lambda page: search_flow(page, root, args.figures)),
+                ("handoff_coverage", lambda page: handoff_coverage(page, root, args.handoff_captures)),
             )
             for name, case in cases:
                 context = browser.new_context(viewport={"width": 1280, "height": 900})
@@ -452,7 +528,7 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.on("console", lambda message: errors.append(message.text) if message.type in ("error", "warning") else None)
                 try:
-                    if name not in {"navigation", "search_flow"}:
+                    if name not in {"navigation", "search_flow", "handoff_coverage"}:
                         fresh(page, root)
                     case(page)
                     assert not errors, errors

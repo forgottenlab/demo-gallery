@@ -45,12 +45,12 @@ export function replay({ scenario, strategy, step }) {
     consistent: done ? writer?.id === latest.id : null };
 }
 
-// Only fixture coordinates persist. Recompute measurements and eligibility on restore.
+// Save provenance is descriptive. Only the run revision determines ownership.
 export const buildFor = strategy => strategy === 'text' ? 'cache-01' : 'cache-02';
-export function recordFor({ scenario, strategy, runRevision }) {
+export function recordFor({ scenario, strategy, runRevision, savedRevision }) {
   const { total } = replay({ scenario, strategy, step: 0 });
   const { latest, writer, latency, writerLatency, writeDelay, correct, consistent } = replay({ scenario, strategy, step: total });
-  return { revision: runRevision, scenario, strategy, build: buildFor(strategy),
+  return { revision: runRevision, savedRevision, scenario, strategy, build: buildFor(strategy),
     environment: 'rapid', latest: latest.id, writer: writer.id, latency, writerLatency, writeDelay, correct, consistent };
 }
 
@@ -80,6 +80,23 @@ export function acceptance(s) {
 
 const coordinate = ({ scenario, strategy, runRevision }) => ({ scenario, strategy, runRevision });
 const key = item => [item.scenario, item.strategy, item.runRevision].join('/');
+export const savedReplay = s => s.saved.find(item => key(item) === key(s));
+
+// Unlike speed-only goal acceptance, coverage requires a run of the named case.
+export function coverage(s) {
+  const run = replay(s);
+  return scenarios.map(scenario => {
+    const target = { ...s, scenario, runRevision: s.revision };
+    const saved = savedReplay(target);
+    const live = scenario === s.scenario && s.runRevision === s.revision;
+    if (!saved && !(live && run.done)) {
+      return { scenario, status: live && s.step ? 'running' : 'noRecord' };
+    }
+    const record = recordFor(saved ?? target);
+    const failed = exclusions(record, target).length > 0;
+    return { scenario, record, status: failed ? 'fail' : saved ? 'pass' : 'unsaved', saved: Boolean(saved) };
+  });
+}
 const validCoordinate = item => scenarios.includes(item?.scenario) && strategies.includes(item.strategy)
   && [1, 2].includes(item.runRevision);
 
@@ -90,7 +107,9 @@ export function validSearch(s) {
       (s.decision === 'approve') !== (s.revision === 2) ||
       !['pending', 'keep', 'skip'].includes(s.retention) ||
       !Array.isArray(s.saved) || s.saved.length > 12 ||
-      !s.saved.every(item => validCoordinate(item) && item.runRevision <= s.revision) ||
+      !s.saved.every(item => validCoordinate(item) && item.runRevision <= s.revision &&
+        (item.savedRevision === undefined || Number.isInteger(item.savedRevision) &&
+         item.savedRevision >= item.runRevision && item.savedRevision <= s.revision)) ||
       new Set(s.saved.map(key)).size !== s.saved.length) return false;
   const run = replay(s);
   if (!run.done && (s.retention !== 'pending' || s.runRevision !== s.revision)) return false;
@@ -116,7 +135,7 @@ export function updateSearch(s, action, value) {
   }
   if (!run.done) return s;
   if (action === 'keep' && s.retention !== 'keep') {
-    const saved = s.saved.some(item => key(item) === key(s)) ? s.saved : [...s.saved, coordinate(s)];
+    const saved = savedReplay(s) ? s.saved : [...s.saved, { ...coordinate(s), savedRevision: s.revision }];
     return { ...s, saved, retention: 'keep' };
   }
   if (action === 'skip' && s.retention === 'pending') return { ...s, retention: 'skip' };
@@ -128,4 +147,11 @@ export function updateSearch(s, action, value) {
     return { ...s, decision: action, revision: action === 'approve' ? 2 : 1 };
   }
   return s;
+}
+
+// Read-only exercise. Use the same transitions as a clean, manually replayed case.
+export function handoffSample() {
+  const start = updateSearch(initialSearch(), 'scenario', 'C');
+  return ['finish', 'reject', 'review', 'approve', 'keep', 'compare', 'keep']
+    .reduce((state, action) => updateSearch(state, action), start);
 }
